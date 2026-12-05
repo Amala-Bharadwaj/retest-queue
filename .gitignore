@@ -1,0 +1,6 @@
+data/
+__pycache__/
+*.pyc
+EXPLAIN.tmp.md
+QUESTIONS.md
+node_modules/
