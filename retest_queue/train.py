@@ -10,7 +10,8 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold
 
-HORIZON_DAYS = 30
+from retest_queue.features import GLOBAL_RATE, HORIZON_DAYS, SMOOTHING, WORK_DONE
+
 MIN_CLOSES = 500
 MIN_REOPENS = 50
 LIST_SIZES = (5, 10)
@@ -20,11 +21,12 @@ BOOTSTRAP = 2000
 NUMERIC = [
     "days_open", "days_idle", "prior_reopens", "comments", "comment_words", "people",
     "status_changes", "assignee_changes", "attachments", "links", "fix_version_changes",
-    "summary_words", "description_words",
+    "summary_words", "description_words", "field_changes",
+    "comments_7d", "status_changes_7d", "field_changes_7d",
 ]
+RATES = ["project_rate", "reporter_rate", "assignee_rate", "component_rate"]
 BINARY = ["resolver_is_reporter", "closed_weekend"]
 CATEGORICAL = ["issuetype", "priority", "resolution"]
-WORK_DONE = {"fixed", "done", "complete", "implemented", "resolved", "partially completed"}
 
 REASONS = {
     "days_open": "open for a long time before it was closed",
@@ -42,6 +44,14 @@ REASONS = {
     "description_words": "long description",
     "resolver_is_reporter": "closed by the person who reported it",
     "closed_weekend": "closed on a weekend",
+    "field_changes": "edited many times before closing",
+    "comments_7d": "discussed in the week before closing",
+    "status_changes_7d": "moved between statuses in the week before closing",
+    "field_changes_7d": "edited in the week before closing",
+    "project_rate": "this project's recent reopen rate is high",
+    "reporter_rate": "this reporter's past issues were often reopened",
+    "assignee_rate": "this assignee's past issues were often reopened",
+    "component_rate": "issues in this component were often reopened",
 }
 
 
@@ -72,7 +82,7 @@ def design(df, levels):
     x = pd.DataFrame(index=df.index)
     for col in NUMERIC:
         x[col] = np.log1p(df[col].clip(lower=0).astype(float))
-    for col in BINARY:
+    for col in RATES + BINARY:
         x[col] = df[col].astype(float)
     for col in CATEGORICAL:
         value = df[col].where(df[col].isin(levels[col]), "other")
@@ -134,7 +144,9 @@ def export(fitted, path):
             reasons[name] = f"{col} is {level}" if level != "other" else f"uncommon {col}"
     model = {
         "horizon_days": HORIZON_DAYS,
-        "numeric": [{"name": c, "transform": "log1p"} for c in NUMERIC] + [{"name": c, "transform": "none"} for c in BINARY],
+        "history": {"smoothing": SMOOTHING, "global_rate": GLOBAL_RATE, "project_window_days": 365},
+        "numeric": [{"name": c, "transform": "log1p"} for c in NUMERIC]
+        + [{"name": c, "transform": "none"} for c in RATES + BINARY],
         "categorical": fitted["levels"],
         "features": names,
         "mean": dict(zip(names, fitted["mean"].round(10).tolist())),
@@ -212,7 +224,7 @@ def main():
 
     sample = df.sample(300, random_state=0)
     sample = sample.assign(python_logit=predict(fitted, sample))
-    cols = NUMERIC + BINARY + CATEGORICAL + ["python_logit"]
+    cols = NUMERIC + RATES + BINARY + CATEGORICAL + ["python_logit"]
     (out / "parity_sample.json").write_text(sample[cols].to_json(orient="records"))
 
 

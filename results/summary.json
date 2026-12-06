@@ -2,29 +2,29 @@
  "projects": 142,
  "closes": 912179,
  "reopens": 20966,
- "auc_pooled": 0.6315661896416591,
- "auc_median_project": 0.5932571866144104,
- "projects_beating_random@5": 65,
- "median_recall@5": 0.5308347176079734,
+ "auc_pooled": 0.7209943793656618,
+ "auc_median_project": 0.6216809720702203,
+ "projects_beating_random@5": 78,
+ "median_recall@5": 0.5518457752255947,
  "median_random_recall@5": 0.471395406303731,
- "pooled_recall@5": 0.3854812553658304,
+ "pooled_recall@5": 0.406467614232567,
  "pooled_random_recall@5": 0.3225574094509474,
  "pooled_recall_ci@5": [
-  0.33106668094306013,
-  0.4566481932729492
+  0.35317270871227313,
+  0.47706199485930667
  ],
  "pooled_random_recall_ci@5": [
   0.27395249184749104,
   0.38986054362556344
  ],
- "projects_beating_random@10": 66,
- "median_recall@10": 0.7709005376344087,
+ "projects_beating_random@10": 78,
+ "median_recall@10": 0.7836662967073622,
  "median_random_recall@10": 0.715526681265019,
- "pooled_recall@10": 0.5766956024038921,
+ "pooled_recall@10": 0.5948678813316799,
  "pooled_random_recall@10": 0.5154063263917232,
  "pooled_recall_ci@10": [
-  0.505150942269603,
-  0.6642000704690817
+  0.5263429957866493,
+  0.6796715564716741
  ],
  "pooled_random_recall_ci@10": [
   0.44596836547554924,

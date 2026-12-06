@@ -18,20 +18,34 @@ Only issues closed with a resolution that means the work was done are listed, tr
 
 The main measure is recall at list size k: over all weeks of a held-out project, the share of reopens that were in that week's top k. It is compared with the expected recall of a random list of the same size from the same week's work-done closes. Intervals are 95 percent bootstrap intervals over weeks within a project, and over projects for the pooled figures. A project gets a list only if the lower end of the interval for the difference between the model and random is above zero.
 
+## Features
+
+Every feature uses only what was recorded before the close.
+
+- The issue itself: issue type, priority and resolution; days open; days since anyone last touched it; earlier reopens; comments, comment length and people involved; status changes, reassignments, attachments, issue links, fix version changes and all field changes over the issue's life.
+- Activity just before the close: comments, status changes and field changes in the seven days before closing.
+- History: the past reopen rate of the issue's reporter, its assignee, its components (the highest of them) and the project over the last 365 days. A past close only counts once its 30-day outcome is known, so for a close at time t only closes from before t minus 30 days are used. Rates for people and components with few past closes are pulled toward the project rate (10 pseudo-closes), and the project rate is pulled toward 3 percent.
+
+Two gaps in the data limit these features. The dataset has no development information, so linked commits and pull requests are not used. Components are only known for an issue when they were changed in the changelog, which covers 12 percent of closes; the rest fall back to the project rate. In a live Jira site the current components are available directly.
+
 ## Results on held-out projects
 
 | List size | Recall, pooled [95% CI] | Random list [95% CI] | Projects beating random |
 |---|---|---|---|
-| 5 per week | 38.5% [33.1 to 45.7] | 32.3% [27.4 to 39.0] | 65 of 142 |
-| 10 per week | 57.7% [50.5 to 66.4] | 51.5% [44.6 to 60.2] | 66 of 142 |
+| 5 per week | 40.6% [35.3 to 47.7] | 32.3% [27.4 to 39.0] | 78 of 142 |
+| 10 per week | 59.5% [52.6 to 68.0] | 51.5% [44.6 to 60.2] | 78 of 142 |
 
-The gain over a random list is small, about six percentage points, and fewer than half of the projects get a list. The median project AUC is 0.59. Before the restriction, when every resolution was included, the top 5 caught 28.3 percent against 19.6 percent for random and 95 projects beat random, but most of that gain came from telling apart resolutions such as Duplicate and Awaiting Response, which is not useful for re-testing. Tagra et al. (2022) also found that few Jira projects reach an AUC of 0.7 once leakage is removed. Per-project figures are in results/per_project.csv and the summary is in results/summary.json; 115 of the 142 projects have at least 50 work-done reopens.
+The median project AUC is 0.62 (0.72 when all projects are pooled). Without the history and recent-activity features, the same evaluation gave 38.5 percent at k=5 and 57.7 percent at k=10, with 65 and 66 projects beating random and a median AUC of 0.59. Before the restriction to work-done closes, the top 5 caught 28.3 percent against 19.6 percent for random, but most of that gain came from telling apart resolutions such as Duplicate and Awaiting Response, which is not useful for re-testing.
 
-The strongest remaining signals are the issue type (bugs are reopened more often), how long the issue sat untouched before it was closed (long idle closes are reopened less), and the priority.
+The gain over a random list is about eight percentage points, and a little under half of the projects would get no list. Tagra et al. (2022) also found that few Jira projects reach an AUC of 0.7 once leakage is removed. Gradient boosted trees on the same features and folds gave the same result (40.5 percent at k=5 and 59.7 percent at k=10, 81 and 77 projects beating random, median AUC 0.62), so the simpler logistic regression is kept. Per-project figures are in results/per_project.csv and the summary is in results/summary.json.
+
+The strongest signals are the assignee's past reopen rate, how long the issue sat untouched before it was closed (long idle closes are reopened less), whether it is a bug, how much discussion and editing it had, and the reporter's past reopen rate.
 
 ## Model and JavaScript export
 
-The model is a logistic regression on 15 numeric and binary features (log-scaled counts) and one-hot issue type, priority and resolution. The reasons shown for an issue are the features that push its score up the most. The fitted model is exported to results/model.json as means, scales and coefficients. js/score.js scores and ranks issues from that file in plain JavaScript, and js/parity.mjs checks it against Python on 300 held-out closes; the largest difference in the score is about 1e-9.
+The model is a logistic regression on log-scaled counts, the four history rates, two yes or no features, and one-hot issue type, priority and resolution. The reasons shown for an issue are the features that push its score up the most. The fitted model is exported to results/model.json as means, scales and coefficients, together with the history settings. js/score.js scores and ranks issues from that file in plain JavaScript, and js/parity.mjs checks it against Python on 300 held-out closes; the largest difference in the score is about 1e-9.
+
+js/features.js computes every feature from Jira REST data. One issue with its changelog and comments gives all issue and recent-activity features; in Jira Cloud the changelog and comments are paged, so long issues need extra calls to the changelog and comment endpoints. The history rates need extra calls: a JQL search for the project's issues resolved in the last 365 days plus 30 days, with their changelogs, to find which past closes were reopened within 30 days. That search is shared by every issue in the weekly list, so it is a cost per project per week rather than per issue. The feature builder has been run on a hand-made issue but not yet checked against Python on real Jira API responses, because the dataset stores a slightly different form of the same data.
 
 ## Running it
 
