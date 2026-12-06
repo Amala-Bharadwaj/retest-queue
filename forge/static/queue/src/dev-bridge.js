@@ -1,11 +1,12 @@
-import queue from "./dev-queue.json";
+import demo from "./dev-demo.json";
+import empty from "./dev-empty.json";
 
-export const invoke = async () => queue;
+export const invoke = async (name) => (name === "getDemoQueue" ? demo : empty);
 
 export const view = {
-  getContext: async () => ({ extension: { project: { key: "DELTASPIKE" } } }),
+  getContext: async () => ({ extension: { project: { key: "QA" } } }),
 };
 
 export const router = {
-  open: async (url) => window.open(`https://issues.apache.org/jira${url}`, "_blank"),
+  open: async (url) => window.open(url, "_blank"),
 };

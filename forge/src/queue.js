@@ -88,11 +88,11 @@ function heldOut(k) {
 
 function current(closes, now) {
   const latest = new Map();
-  for (const c of closes) {
+  for (const c of closes.filter((c) => c.closed <= now)) {
     if (!latest.has(c.key) || latest.get(c.key).closed < c.closed) latest.set(c.key, c);
   }
   return [...latest.values()].filter(
-    (c) => c.reopenedAt === null && isWorkDone(c) && c.closed <= now && now - c.closed <= 7 * DAY);
+    (c) => (c.reopenedAt === null || c.reopenedAt > now) && isWorkDone(c) && now - c.closed <= 7 * DAY);
 }
 
 export function buildQueue(issues, now = Date.now()) {

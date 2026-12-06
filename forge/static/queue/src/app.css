@@ -58,6 +58,67 @@ h1 {
   letter-spacing: 0.01em;
 }
 
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.demo-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font: 600 12px/1 var(--mono);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.demo-switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--orange);
+}
+
+.demo-note {
+  margin: 12px 0 0;
+  max-width: 78ch;
+  padding: 10px 14px;
+  border-left: 3px solid var(--orange);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.offer {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px dashed var(--twine);
+  background: var(--panel);
+}
+
+.offer p {
+  margin: 0 0 12px;
+  max-width: 70ch;
+  color: var(--muted);
+}
+
+.offer button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  background: var(--orange);
+  color: var(--ink);
+  font: 700 14px/1 var(--display);
+  cursor: pointer;
+}
+
 .sub {
   margin: 10px 0 0;
   max-width: 62ch;

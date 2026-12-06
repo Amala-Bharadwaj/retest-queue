@@ -66,14 +66,14 @@ function Evidence({ check, horizon }) {
   );
 }
 
-function Tag({ item, rank }) {
+function Tag({ item, rank, demo }) {
   return (
     <li className="tag" style={{ "--i": rank }}>
       <span className="eyelet" aria-hidden="true" />
       <span className="rank">{String(rank).padStart(2, "0")}</span>
       <div className="tag-body">
         <div className="tag-head">
-          <button type="button" className="key" onClick={() => router.open(`/browse/${item.key}`)}>{item.key}</button>
+          <button type="button" className="key" onClick={() => router.open(demo ? `https://issues.apache.org/jira/browse/${item.key}` : `/browse/${item.key}`)}>{item.key}</button>
           <span className="closed">closed {day(item.closed)}</span>
         </div>
         <p className="summary">{item.summary}</p>
@@ -97,7 +97,7 @@ function Hold({ title, children }) {
   );
 }
 
-function Queue({ queue, k }) {
+function Queue({ queue, k, demo }) {
   const check = queue.byK[k];
   if (queue.candidates === 0) {
     return <Hold title="Nothing closed this week">No issues in this project were closed as Fixed or Done in the last 7 days.</Hold>;
@@ -107,42 +107,83 @@ function Queue({ queue, k }) {
   }
   return (
     <ol className="tags">
-      {queue.items.slice(0, k).map((item, i) => <Tag key={item.key} item={item} rank={i + 1} />)}
+      {queue.items.slice(0, k).map((item, i) => <Tag key={item.key} item={item} rank={i + 1} demo={demo} />)}
     </ol>
+  );
+}
+
+const hasHistory = (queue) => queue.candidates > 0 && queue.byK[1].weeks > 0;
+
+function DemoSwitch({ demo, setDemo }) {
+  return (
+    <label className="demo-switch">
+      <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} />
+      <span>Demo: Apache DeltaSpike history</span>
+    </label>
   );
 }
 
 export default function App() {
   const [project, setProject] = useState("");
-  const [queue, setQueue] = useState(null);
+  const [queues, setQueues] = useState({});
   const [error, setError] = useState("");
+  const [demo, setDemo] = useState(false);
   const [k, setK] = useState(5);
+  const mode = demo ? "demo" : "real";
+  const queue = queues[mode];
 
   useEffect(() => {
     view.getContext().then((c) => setProject(c.extension.project.key));
-    invoke("getQueue").then(setQueue, (e) => setError(e.message));
   }, []);
+
+  useEffect(() => {
+    if (queues[mode]) return;
+    setError("");
+    invoke(demo ? "getDemoQueue" : "getQueue").then(
+      (q) => setQueues((all) => ({ ...all, [mode]: q })),
+      (e) => setError(e.message),
+    );
+  }, [mode]);
 
   return (
     <main className="app">
       <header className="top">
-        <h1>Re-test Queue</h1>
+        <div className="title-row">
+          <h1>Re-test Queue</h1>
+          <DemoSwitch demo={demo} setDemo={setDemo} />
+        </div>
         <p className="sub">
-          {project && <span className="project">{project}</span>}
+          <span className="project">{demo ? queue?.project ?? "DELTASPIKE" : project}</span>
           {queue
             ? `${queue.candidates} issues closed as Fixed or Done in the last 7 days, ranked by how likely they are to be reopened within ${queue.horizonDays} days.`
             : "Recently closed issues most likely to come back."}
         </p>
+        {demo && queue && (
+          <p className="demo-note">
+            Demo data, not your project: Apache DeltaSpike issues from the {queue.source}, replayed as if the list
+            were made on {new Date(queue.listMadeAt).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.
+            Only what was known on that day is used.
+          </p>
+        )}
       </header>
       {error && <Hold title="Could not read this project">{error}</Hold>}
-      {!queue && !error && <p className="loading">Reading this project's closes and reopens from the past year.</p>}
+      {!queue && !error && <p className="loading">Reading {demo ? "the DeltaSpike snapshot" : "this project's closes and reopens from the past year"}.</p>}
+      {!demo && queue && !hasHistory(queue) && (
+        <div className="offer">
+          <p>
+            This project has no Fixed or Done issues reopened in the past year yet, so the ranking cannot be checked here.
+            The demo shows the same page on a public project with years of history.
+          </p>
+          <button type="button" onClick={() => setDemo(true)}>Show the DeltaSpike demo</button>
+        </div>
+      )}
       {queue && (
         <div className="layout">
           <aside className="panel">
             <SizePicker k={k} setK={setK} />
             <Evidence check={queue.byK[k]} horizon={queue.horizonDays} />
           </aside>
-          <Queue queue={queue} k={k} />
+          <Queue queue={queue} k={k} demo={demo} />
         </div>
       )}
     </main>

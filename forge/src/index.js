@@ -1,4 +1,5 @@
 import Resolver from "@forge/resolver";
+import demo from "./demo/deltaspike.json";
 import { fetchProjectIssues } from "./jira.js";
 import { HISTORY_DAYS, buildQueue, queueFor } from "./queue.js";
 
@@ -12,6 +13,13 @@ async function queueForProject(projectKey) {
 const resolver = new Resolver();
 
 resolver.define("getQueue", ({ context }) => queueForProject(context.extension.project.key));
+
+resolver.define("getDemoQueue", () => ({
+  project: demo.project,
+  source: demo.source,
+  listMadeAt: Date.parse(demo.now),
+  ...buildQueue(demo.issues, Date.parse(demo.now)),
+}));
 
 export const handler = resolver.getDefinitions();
 
