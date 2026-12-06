@@ -1,0 +1,90 @@
+{
+ "k=5": {
+  "all_projects": {
+   "projects": 142,
+   "gain": 0.08391020478161969,
+   "gain_ci": [
+    0.07611746075766915,
+    0.09358995069646621
+   ],
+   "excludes_zero": true
+  },
+  "shown_projects_in_sample": {
+   "projects": 78,
+   "mean_gain": 0.12601433346420676,
+   "pooled": {
+    "projects": 78,
+    "gain": 0.0978716043042766,
+    "gain_ci": [
+     0.086901414505904,
+     0.11361132262337095
+    ],
+    "excludes_zero": true
+   }
+  },
+  "earlier_weeks_gate": {
+   "all_projects_later_half": {
+    "projects": 142,
+    "gain": 0.08571577174082075,
+    "gain_ci": [
+     0.07557817329989265,
+     0.09682325367947321
+    ],
+    "excludes_zero": true
+   },
+   "gated_projects_later_half": {
+    "projects": 64,
+    "gain": 0.09272916441272822,
+    "gain_ci": [
+     0.07913270990735506,
+     0.10780220155554782
+    ],
+    "excludes_zero": true
+   }
+  }
+ },
+ "k=10": {
+  "all_projects": {
+   "projects": 142,
+   "gain": 0.07946155493995657,
+   "gain_ci": [
+    0.07179525479650851,
+    0.08681118630918433
+   ],
+   "excludes_zero": true
+  },
+  "shown_projects_in_sample": {
+   "projects": 78,
+   "mean_gain": 0.10794838124359891,
+   "pooled": {
+    "projects": 78,
+    "gain": 0.09602205995580439,
+    "gain_ci": [
+     0.08882038478301461,
+     0.10617503206423963
+    ],
+    "excludes_zero": true
+   }
+  },
+  "earlier_weeks_gate": {
+   "all_projects_later_half": {
+    "projects": 142,
+    "gain": 0.07497138208332602,
+    "gain_ci": [
+     0.06390000760019059,
+     0.08596922524964228
+    ],
+    "excludes_zero": true
+   },
+   "gated_projects_later_half": {
+    "projects": 61,
+    "gain": 0.08793081024672612,
+    "gain_ci": [
+     0.07496203964427213,
+     0.10211128903806349
+    ],
+    "excludes_zero": true
+   }
+  }
+ }
+}

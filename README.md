@@ -39,6 +39,10 @@ The median project AUC is 0.62 (0.72 when all projects are pooled). Without the 
 
 The gain over a random list is about eight percentage points, and a little under half of the projects would get no list. Tagra et al. (2022) also found that few Jira projects reach an AUC of 0.7 once leakage is removed. Gradient boosted trees on the same features and folds gave the same result (40.5 percent at k=5 and 59.7 percent at k=10, 81 and 77 projects beating random, median AUC 0.62), so the simpler logistic regression is kept. Per-project figures are in results/per_project.csv and the summary is in results/summary.json.
 
+The two intervals in the table overlap, but they are not independent, because the model and the random list are scored on the same weeks. The paired gain (model recall minus random recall), bootstrapped over held-out projects, is 8.4 percentage points [7.6 to 9.4] at k=5 and 7.9 [7.2 to 8.7] at k=10, and both intervals exclude zero (python -m retest_queue.paired, results in results/paired_gain.json).
+
+On the 78 projects that beat random, the mean gain per project is 12.6 points at k=5 and 10.8 at k=10. That figure is optimistic, because those projects were picked using the same weeks it is measured on. In use, the app would decide from a project's own earlier weeks instead. Simulating this, each project's earlier half of weeks decides whether it gets a list and the later half is measured: 64 projects pass at k=5 and their later-half gain is 9.3 points [7.9 to 10.8], against 8.6 for all projects; at k=10, 61 pass and gain 8.8 [7.5 to 10.2], against 7.5 for all projects.
+
 The strongest signals are the assignee's past reopen rate, how long the issue sat untouched before it was closed (long idle closes are reopened less), whether it is a bug, how much discussion and editing it had, and the reporter's past reopen rate.
 
 ## Model and JavaScript export

@@ -184,6 +184,7 @@ def main():
         test = df.fold == i
         fitted = fit(df[~test])
         df.loc[test, "score"] = predict(fitted, df[test])
+    df[["project_id", "week", "reopened", "score"]].to_parquet(Path(args.closes).with_name("scores.parquet"))
 
     rows = []
     for pid, g in df.groupby("project_id"):
