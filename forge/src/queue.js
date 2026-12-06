@@ -114,7 +114,7 @@ export function buildQueue(issues, now = Date.now()) {
 }
 
 export function queueFor(queue, k) {
-  const size = Math.min(MAX_LIST, Math.max(1, Math.round(k) || 5));
+  const size = Math.min(MAX_LIST, Math.max(1, Math.round(k) || 10));
   const check = queue.byK[size];
   return {
     listSize: size,

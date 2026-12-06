@@ -25,5 +25,5 @@ export const handler = resolver.getDefinitions();
 
 export async function rovoQueue(payload) {
   const projectKey = payload.projectKey?.toUpperCase() ?? payload.context?.jira?.projectKey;
-  return { projectKey, ...queueFor(await queueForProject(projectKey), payload.listSize ?? 5) };
+  return { projectKey, ...queueFor(await queueForProject(projectKey), payload.listSize ?? 10) };
 }

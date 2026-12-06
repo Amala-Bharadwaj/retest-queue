@@ -24,7 +24,7 @@ modules:
           title: List size
           type: integer
           required: false
-          description: How many issues the team can re-test this week, from 1 to 20. Defaults to 5.
+          description: How many issues the team can re-test this week, from 1 to 20. Defaults to 10.
   function:
     - key: resolver
       handler: index.handler

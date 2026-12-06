@@ -128,7 +128,7 @@ export default function App() {
   const [queues, setQueues] = useState({});
   const [error, setError] = useState("");
   const [demo, setDemo] = useState(false);
-  const [k, setK] = useState(5);
+  const [k, setK] = useState(10);
   const mode = demo ? "demo" : "real";
   const queue = queues[mode];
 

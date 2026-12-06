@@ -43,6 +43,8 @@ The two intervals in the table overlap, but they are not independent, because th
 
 On the projects that beat random (77 at k=5, 81 at k=10), the mean gain per project is 12.1 points at k=5 and 10.9 at k=10. That figure is optimistic, because those projects were picked using the same weeks it is measured on. In use, the app would decide from a project's own earlier weeks instead. Simulating this, each project's earlier half of weeks decides whether it gets a list and the later half is measured: 61 projects pass at k=5 and their later-half gain is 9.2 points [7.9 to 10.6], against 8.5 for all projects; at k=10, 65 pass and gain 8.7 [7.4 to 10.0], against 7.6 for all projects.
 
+The app's default list size is 10, because on the held-out projects more of them beat random at k=10 (81 of 142) than at k=5 (77 of 142).
+
 The strongest signals are the assignee's past reopen rate, how long the issue sat untouched before it was closed (long idle closes are reopened less), whether it is a bug, how much discussion and editing it had, and the reporter's past reopen rate.
 
 ## Model and JavaScript export
