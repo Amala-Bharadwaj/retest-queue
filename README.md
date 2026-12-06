@@ -32,16 +32,16 @@ Two gaps in the data limit these features. The dataset has no development inform
 
 | List size | Recall, pooled [95% CI] | Random list [95% CI] | Projects beating random |
 |---|---|---|---|
-| 5 per week | 40.6% [35.3 to 47.7] | 32.3% [27.4 to 39.0] | 78 of 142 |
-| 10 per week | 59.5% [52.6 to 68.0] | 51.5% [44.6 to 60.2] | 78 of 142 |
+| 5 per week | 40.5% [35.2 to 47.5] | 32.3% [27.4 to 39.0] | 77 of 142 |
+| 10 per week | 59.5% [52.6 to 68.1] | 51.5% [44.6 to 60.2] | 81 of 142 |
 
 The median project AUC is 0.62 (0.72 when all projects are pooled). Without the history and recent-activity features, the same evaluation gave 38.5 percent at k=5 and 57.7 percent at k=10, with 65 and 66 projects beating random and a median AUC of 0.59. Before the restriction to work-done closes, the top 5 caught 28.3 percent against 19.6 percent for random, but most of that gain came from telling apart resolutions such as Duplicate and Awaiting Response, which is not useful for re-testing.
 
 The gain over a random list is about eight percentage points, and a little under half of the projects would get no list. Tagra et al. (2022) also found that few Jira projects reach an AUC of 0.7 once leakage is removed. Gradient boosted trees on the same features and folds gave the same result (40.5 percent at k=5 and 59.7 percent at k=10, 81 and 77 projects beating random, median AUC 0.62), so the simpler logistic regression is kept. Per-project figures are in results/per_project.csv and the summary is in results/summary.json.
 
-The two intervals in the table overlap, but they are not independent, because the model and the random list are scored on the same weeks. The paired gain (model recall minus random recall), bootstrapped over held-out projects, is 8.4 percentage points [7.6 to 9.4] at k=5 and 7.9 [7.2 to 8.7] at k=10, and both intervals exclude zero (python -m retest_queue.paired, results in results/paired_gain.json).
+The two intervals in the table overlap, but they are not independent, because the model and the random list are scored on the same weeks. The paired gain (model recall minus random recall), bootstrapped over held-out projects, is 8.3 percentage points [7.5 to 9.2] at k=5 and 8.0 [7.3 to 8.8] at k=10, and both intervals exclude zero (python -m retest_queue.paired, results in results/paired_gain.json).
 
-On the 78 projects that beat random, the mean gain per project is 12.6 points at k=5 and 10.8 at k=10. That figure is optimistic, because those projects were picked using the same weeks it is measured on. In use, the app would decide from a project's own earlier weeks instead. Simulating this, each project's earlier half of weeks decides whether it gets a list and the later half is measured: 64 projects pass at k=5 and their later-half gain is 9.3 points [7.9 to 10.8], against 8.6 for all projects; at k=10, 61 pass and gain 8.8 [7.5 to 10.2], against 7.5 for all projects.
+On the projects that beat random (77 at k=5, 81 at k=10), the mean gain per project is 12.1 points at k=5 and 10.9 at k=10. That figure is optimistic, because those projects were picked using the same weeks it is measured on. In use, the app would decide from a project's own earlier weeks instead. Simulating this, each project's earlier half of weeks decides whether it gets a list and the later half is measured: 61 projects pass at k=5 and their later-half gain is 9.2 points [7.9 to 10.6], against 8.5 for all projects; at k=10, 65 pass and gain 8.7 [7.4 to 10.0], against 7.6 for all projects.
 
 The strongest signals are the assignee's past reopen rate, how long the issue sat untouched before it was closed (long idle closes are reopened less), whether it is a bug, how much discussion and editing it had, and the reporter's past reopen rate.
 
@@ -49,7 +49,7 @@ The strongest signals are the assignee's past reopen rate, how long the issue sa
 
 The model is a logistic regression on log-scaled counts, the four history rates, two yes or no features, and one-hot issue type, priority and resolution. The reasons shown for an issue are the features that push its score up the most. The fitted model is exported to results/model.json as means, scales and coefficients, together with the history settings. js/score.js scores and ranks issues from that file in plain JavaScript, and js/parity.mjs checks it against Python on 300 held-out closes; the largest difference in the score is about 1e-9.
 
-js/features.js computes every feature from Jira REST data. One issue with its changelog and comments gives all issue and recent-activity features; in Jira Cloud the changelog and comments are paged, so long issues need extra calls to the changelog and comment endpoints. The history rates need extra calls: a JQL search for the project's issues resolved in the last 365 days plus 30 days, with their changelogs, to find which past closes were reopened within 30 days. That search is shared by every issue in the weekly list, so it is a cost per project per week rather than per issue. The feature builder has been run on a hand-made issue but not yet checked against Python on real Jira API responses, because the dataset stores a slightly different form of the same data.
+js/features.js computes every feature from Jira REST data. One issue with its changelog and comments gives all issue and recent-activity features; in Jira Cloud the changelog and comments are paged, so long issues need extra calls to the changelog and comment endpoints. The history rates need extra calls: a JQL search for the project's issues resolved in the last 365 days plus 30 days, with their changelogs, to find which past closes were reopened within 30 days. That search is shared by every issue in the weekly list, so it is a cost per project per week rather than per issue. js/feature_parity.mjs checks the feature builder against Python on every close of one real project (Apache DELTASPIKE, 1,492 closes), rebuilt into Jira API form by python -m retest_queue.feature_parity, and fails on any difference. Events that share a timestamp, such as the resolution and status items of one changelog entry, are all counted, and a resolution change and a move to Reopened at the same moment count as one reopen.
 
 ## Running it
 
@@ -59,4 +59,6 @@ python -m retest_queue.extract          # needs the dump restored in a local mon
 python -m retest_queue.features
 python -m retest_queue.train
 node js/parity.mjs
+python -m retest_queue.feature_parity
+node js/feature_parity.mjs
 ```

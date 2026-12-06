@@ -25,6 +25,23 @@ function valueAtClose(items, field, closed, current) {
   return later ? later.fromString : current;
 }
 
+function componentsAtClose(items, closed) {
+  const events = items
+    .filter((i) => i.field === "Component")
+    .flatMap((i) => [
+      ...(i.toString != null ? [{ name: i.toString, added: true, at: i.at }] : []),
+      ...(i.fromString != null ? [{ name: i.fromString, added: false, at: i.at }] : []),
+    ]);
+  const present = new Set();
+  for (const name of new Set(events.map((e) => e.name))) {
+    const own = events.filter((e) => e.name === name);
+    const lastBefore = own.filter((e) => e.at <= closed).at(-1);
+    const firstAfter = own.find((e) => e.at > closed);
+    if (lastBefore?.added || firstAfter?.added === false) present.add(name);
+  }
+  return [...present];
+}
+
 /** Features of the close at `closed` (ms), from a Jira issue fetched with expand=changelog and its comments. */
 export function closeFeatures(issue, histories, comments, closed) {
   const f = issue.fields;
@@ -44,10 +61,10 @@ export function closeFeatures(issue, histories, comments, closed) {
     ...items.filter((i) => i.at < closed).map((i) => i.author),
     ...comments.filter((c) => Date.parse(c.created) < closed).map((c) => c.author?.accountId),
   ]);
-  const reopens = items.filter(
-    (i) => i.at <= closed && ((i.field === "resolution" && i.fromString && !i.toString)
-      || (i.field === "status" && REOPEN_STATUSES.has(String(i.toString).toLowerCase()))),
-  );
+  const reopens = new Set(items
+    .filter((i) => i.at <= closed && ((i.field === "resolution" && i.fromString && !i.toString)
+      || (i.field === "status" && REOPEN_STATUSES.has(String(i.toString).toLowerCase()))))
+    .map((i) => i.at));
   const assigneeMoves = items.filter((i) => i.field === "assignee");
   const lastMove = assigneeMoves.filter((i) => i.at <= closed).at(-1);
   const nextMove = assigneeMoves.find((i) => i.at > closed);
@@ -58,7 +75,7 @@ export function closeFeatures(issue, histories, comments, closed) {
     resolution: close?.toString ?? f.resolution?.name,
     days_open: (closed - created) / DAY,
     days_idle: Math.max(0, (closed - lastActivity) / DAY),
-    prior_reopens: reopens.length,
+    prior_reopens: reopens.size,
     comments: commentTimes.filter((t) => t <= closed).length,
     comment_words: comments.filter((c) => Date.parse(c.created) <= closed)
       .reduce((n, c) => n + words(plainText(c.body)), 0),
@@ -78,7 +95,7 @@ export function closeFeatures(issue, histories, comments, closed) {
     closed_weekend: [0, 6].includes(new Date(closed).getUTCDay()) ? 1 : 0,
     reporter: f.reporter?.accountId ?? null,
     assignee: lastMove ? lastMove.to : nextMove ? nextMove.from : f.assignee?.accountId ?? null,
-    components: (f.components ?? []).map((c) => c.name),
+    components: componentsAtClose(items, closed),
   };
 }
 

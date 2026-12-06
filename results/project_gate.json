@@ -80,7 +80,7 @@
   "show_list@10": true
  },
  "Spring/SPR": {
-  "show_list@5": false,
+  "show_list@5": true,
   "show_list@10": false
  },
  "Apache/CASSANDRA": {
@@ -112,7 +112,7 @@
   "show_list@10": true
  },
  "Apache/SLING": {
-  "show_list@5": true,
+  "show_list@5": false,
   "show_list@10": true
  },
  "Apache/SOLR": {
@@ -157,7 +157,7 @@
  },
  "RedHat/AEROGEAR": {
   "show_list@5": true,
-  "show_list@10": false
+  "show_list@10": true
  },
  "Apache/KAFKA": {
   "show_list@5": true,
@@ -169,7 +169,7 @@
  },
  "Apache/CXF": {
   "show_list@5": false,
-  "show_list@10": false
+  "show_list@10": true
  },
  "Apache/QPID": {
   "show_list@5": true,
@@ -241,7 +241,7 @@
  },
  "Apache/FELIX": {
   "show_list@5": false,
-  "show_list@10": false
+  "show_list@10": true
  },
  "RedHat/TEIID": {
   "show_list@5": false,
@@ -297,7 +297,7 @@
  },
  "Apache/KYLIN": {
   "show_list@5": true,
-  "show_list@10": false
+  "show_list@10": true
  },
  "Jira/CRUC": {
   "show_list@5": true,
@@ -305,7 +305,7 @@
  },
  "RedHat/JBDS": {
   "show_list@5": true,
-  "show_list@10": true
+  "show_list@10": false
  },
  "Apache/TS": {
   "show_list@5": false,
@@ -317,7 +317,7 @@
  },
  "Apache/PDFBOX": {
   "show_list@5": true,
-  "show_list@10": true
+  "show_list@10": false
  },
  "Apache/WW": {
   "show_list@5": false,
@@ -325,7 +325,7 @@
  },
  "Apache/ACCUMULO": {
   "show_list@5": false,
-  "show_list@10": true
+  "show_list@10": false
  },
  "Apache/MNG": {
   "show_list@5": true,
@@ -364,7 +364,7 @@
   "show_list@10": false
  },
  "Apache/RANGER": {
-  "show_list@5": true,
+  "show_list@5": false,
   "show_list@10": false
  },
  "RedHat/DBZ": {
@@ -432,7 +432,7 @@
   "show_list@10": true
  },
  "Jira/JRACLOUD": {
-  "show_list@5": true,
+  "show_list@5": false,
   "show_list@10": true
  },
  "RedHat/WINDUP": {
@@ -445,7 +445,7 @@
  },
  "RedHat/JBRULES": {
   "show_list@5": true,
-  "show_list@10": false
+  "show_list@10": true
  },
  "RedHat/ENTMQBR": {
   "show_list@5": true,
@@ -473,10 +473,10 @@
  },
  "RedHat/FORGE": {
   "show_list@5": false,
-  "show_list@10": false
+  "show_list@10": true
  },
  "Apache/OPENMEETINGS": {
-  "show_list@5": false,
+  "show_list@5": true,
   "show_list@10": true
  },
  "Apache/OPENJPA": {

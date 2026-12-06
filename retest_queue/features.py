@@ -36,10 +36,10 @@ def asof(closes, events, direction, exact=False):
 
 
 def count_before(closes, events, name, value=None):
-    events = events[["key", "created"]].copy() if value is None else events[["key", "created", value]].copy()
-    events = events.sort_values("created")
-    events[name] = events.groupby("key").cumcount() + 1 if value is None else events.groupby("key")[value].cumsum()
-    merged = asof(closes[["close_id", "key", "closed"]], events[["key", "created", name]], "backward", exact=True)
+    """Events of the same issue at or before each close; events sharing a timestamp are all counted."""
+    per_time = events.assign(v=1 if value is None else events[value]).groupby(["key", "created"], as_index=False).v.sum()
+    per_time[name] = per_time.sort_values("created").groupby("key").v.cumsum()
+    merged = asof(closes[["close_id", "key", "closed"]], per_time[["key", "created", name]], "backward", exact=True)
     return merged.set_index("close_id")[name].fillna(0)
 
 
