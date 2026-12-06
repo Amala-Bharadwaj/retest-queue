@@ -1,0 +1,13 @@
+{
+  "name": "retest-queue",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix static/queue run build",
+    "lint": "forge lint"
+  },
+  "dependencies": {
+    "@forge/api": "^8.5.1",
+    "@forge/resolver": "^2.0.2"
+  }
+}
