@@ -24,6 +24,7 @@ NUMERIC = [
 ]
 BINARY = ["resolver_is_reporter", "closed_weekend"]
 CATEGORICAL = ["issuetype", "priority", "resolution"]
+WORK_DONE = {"fixed", "done", "complete", "implemented", "resolved", "partially completed"}
 
 REASONS = {
     "days_open": "open for a long time before it was closed",
@@ -157,12 +158,20 @@ def main():
     df = normalise(label(pd.read_parquet(args.closes), HORIZON_DAYS))
     projects = select_projects(df)
     df = df[df.project_id.isin(projects.index)].reset_index(drop=True)
+    fold = np.empty(len(df), dtype=int)
+    for i, (_, test_idx) in enumerate(GroupKFold(n_splits=5).split(df, groups=df.project_id)):
+        fold[test_idx] = i
+    df = df.assign(fold=fold)
+    df = df[df.resolution.isin(WORK_DONE)]
+    df = df[df.groupby("project_id").reopened.transform("sum") > 0].reset_index(drop=True)
+    projects = projects.loc[df.project_id.unique()]
     print(f"{len(projects)} projects, {len(df)} closes, {df.reopened.sum()} reopened within {HORIZON_DAYS} days")
 
     df["score"] = np.nan
-    for train_idx, test_idx in GroupKFold(n_splits=5).split(df, groups=df.project_id):
-        fitted = fit(df.iloc[train_idx])
-        df.loc[test_idx, "score"] = predict(fitted, df.iloc[test_idx])
+    for i in range(5):
+        test = df.fold == i
+        fitted = fit(df[~test])
+        df.loc[test, "score"] = predict(fitted, df[test])
 
     rows = []
     for pid, g in df.groupby("project_id"):

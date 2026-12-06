@@ -1,9 +1,5 @@
 {
- "Mojang/MC": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Mojang/MCPE": {
+ "Sonatype/OSSRH": {
   "show_list@5": true,
   "show_list@10": true
  },
@@ -11,19 +7,7 @@
   "show_list@5": true,
   "show_list@10": true
  },
- "Sonatype/OSSRH": {
-  "show_list@5": true,
-  "show_list@10": true
- },
  "MongoDB/SERVER": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Jira/CONFSERVER": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Jira/JRASERVER": {
   "show_list@5": true,
   "show_list@10": true
  },
@@ -47,10 +31,6 @@
   "show_list@5": true,
   "show_list@10": true
  },
- "Qt/QTCREATORBUG": {
-  "show_list@5": true,
-  "show_list@10": true
- },
  "Apache/FLINK": {
   "show_list@5": true,
   "show_list@10": true
@@ -63,43 +43,35 @@
   "show_list@5": true,
   "show_list@10": true
  },
- "Mojang/MCL": {
-  "show_list@5": true,
-  "show_list@10": true
- },
  "Apache/CAMEL": {
   "show_list@5": true,
   "show_list@10": true
  },
- "Spring/SPR": {
+ "Mojang/MC": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Jira/CONFSERVER": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Qt/QTCREATORBUG": {
   "show_list@5": false,
   "show_list@10": false
+ },
+ "Jira/JRASERVER": {
+  "show_list@5": true,
+  "show_list@10": true
  },
  "MariaDB/MDEV": {
   "show_list@5": true,
   "show_list@10": true
  },
- "Apache/CASSANDRA": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "RedHat/KEYCLOAK": {
-  "show_list@5": false,
-  "show_list@10": false
- },
  "RedHat/ENTESB": {
   "show_list@5": true,
   "show_list@10": true
  },
- "Apache/HADOOP": {
-  "show_list@5": false,
-  "show_list@10": false
- },
  "Hyperledger/FAB": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/CB": {
   "show_list@5": true,
   "show_list@10": true
  },
@@ -107,7 +79,43 @@
   "show_list@5": false,
   "show_list@10": false
  },
- "Jira/JRACLOUD": {
+ "Spring/SPR": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Apache/CASSANDRA": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Apache/HADOOP": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Apache/HDFS": {
+  "show_list@5": true,
+  "show_list@10": false
+ },
+ "RedHat/WFLY": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Apache/IGNITE": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "RedHat/ISPN": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Apache/OFBIZ": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Apache/SLING": {
+  "show_list@5": false,
+  "show_list@10": true
+ },
+ "Apache/SOLR": {
   "show_list@5": true,
   "show_list@10": true
  },
@@ -115,91 +123,27 @@
   "show_list@5": false,
   "show_list@10": false
  },
- "Mojang/MCCE": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/HDFS": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Jira/BAM": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/SOLR": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "RedHat/WFLY": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/IGNITE": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "MongoDB/EVG": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/OFBIZ": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "RedHat/ISPN": {
-  "show_list@5": true,
+ "RedHat/KEYCLOAK": {
+  "show_list@5": false,
   "show_list@10": false
  },
- "Jira/JSWSERVER": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/SLING": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Jira/JSWCLOUD": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Sonatype/NEXUS": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "RedHat/AEROGEAR": {
-  "show_list@5": true,
+ "Apache/CB": {
+  "show_list@5": false,
   "show_list@10": false
- },
- "Mojang/REALMS": {
-  "show_list@5": true,
-  "show_list@10": true
  },
  "Apache/BEAM": {
   "show_list@5": false,
   "show_list@10": false
  },
- "Apache/IMPALA": {
-  "show_list@5": false,
-  "show_list@10": false
- },
- "Apache/GROOVY": {
+ "MongoDB/EVG": {
   "show_list@5": true,
-  "show_list@10": false
- },
- "RedHat/JBAS": {
-  "show_list@5": true,
-  "show_list@10": false
+  "show_list@10": true
  },
  "Apache/OAK": {
   "show_list@5": true,
   "show_list@10": true
  },
- "Jira/CONFCLOUD": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/KAFKA": {
+ "Apache/GROOVY": {
   "show_list@5": true,
   "show_list@10": true
  },
@@ -211,35 +155,63 @@
   "show_list@5": true,
   "show_list@10": true
  },
- "Apache/CXF": {
+ "RedHat/AEROGEAR": {
+  "show_list@5": true,
+  "show_list@10": false
+ },
+ "Apache/KAFKA": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Apache/IMPALA": {
   "show_list@5": false,
   "show_list@10": false
  },
- "Apache/YARN": {
-  "show_list@5": true,
-  "show_list@10": false
+ "Apache/CXF": {
+  "show_list@5": false,
+  "show_list@10": true
  },
  "Apache/QPID": {
   "show_list@5": true,
   "show_list@10": true
  },
- "Mojang/MCD": {
+ "Jira/BAM": {
   "show_list@5": true,
   "show_list@10": true
  },
- "RedHat/JBPM": {
+ "Apache/YARN": {
   "show_list@5": true,
+  "show_list@10": true
+ },
+ "Sonatype/NEXUS": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Apache/UIMA": {
+  "show_list@5": false,
   "show_list@10": false
  },
  "IntelDAOS/DAOS": {
   "show_list@5": true,
   "show_list@10": true
  },
- "Apache/AMQ": {
+ "Mojang/MCPE": {
+  "show_list@5": false,
+  "show_list@10": true
+ },
+ "RedHat/JBAS": {
+  "show_list@5": false,
+  "show_list@10": true
+ },
+ "Apache/KARAF": {
+  "show_list@5": false,
+  "show_list@10": true
+ },
+ "Apache/NIFI": {
   "show_list@5": true,
   "show_list@10": true
  },
- "Apache/WICKET": {
+ "RedHat/JBPM": {
   "show_list@5": true,
   "show_list@10": true
  },
@@ -247,63 +219,31 @@
   "show_list@5": true,
   "show_list@10": true
  },
- "Jira/CLOUD": {
-  "show_list@5": true,
-  "show_list@10": false
- },
- "JFrog/RTFACT": {
-  "show_list@5": true,
-  "show_list@10": false
- },
- "Apache/KARAF": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/UIMA": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/NIFI": {
-  "show_list@5": true,
-  "show_list@10": true
- },
  "Apache/DERBY": {
   "show_list@5": true,
   "show_list@10": true
  },
- "Jira/CRUC": {
+ "Apache/AMQ": {
   "show_list@5": true,
   "show_list@10": true
  },
- "RedHat/TEIID": {
-  "show_list@5": false,
-  "show_list@10": false
+ "JFrog/RTFACT": {
+  "show_list@5": true,
+  "show_list@10": true
  },
- "Apache/MNG": {
+ "Apache/HARMONY": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Apache/WICKET": {
   "show_list@5": true,
   "show_list@10": true
  },
  "Apache/FELIX": {
-  "show_list@5": false,
-  "show_list@10": false
- },
- "Apache/HARMONY": {
   "show_list@5": true,
   "show_list@10": false
  },
- "MongoDB/WT": {
-  "show_list@5": true,
-  "show_list@10": false
- },
- "RedHat/AS7": {
-  "show_list@5": true,
-  "show_list@10": false
- },
- "Apache/AIRFLOW": {
-  "show_list@5": false,
-  "show_list@10": false
- },
- "Apache/MAPREDUCE": {
+ "RedHat/TEIID": {
   "show_list@5": false,
   "show_list@10": false
  },
@@ -311,71 +251,95 @@
   "show_list@5": false,
   "show_list@10": false
  },
+ "Apache/AIRFLOW": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "RedHat/AS7": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "MongoDB/WT": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
  "Apache/AXIS2": {
   "show_list@5": true,
   "show_list@10": false
- },
- "Jira/FE": {
-  "show_list@5": true,
-  "show_list@10": false
- },
- "RedHat/DROOLS": {
-  "show_list@5": true,
-  "show_list@10": true
  },
  "Apache/THRIFT": {
   "show_list@5": false,
   "show_list@10": false
  },
  "Apache/PHOENIX": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/PDFBOX": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/WW": {
   "show_list@5": false,
-  "show_list@10": true
+  "show_list@10": false
  },
- "Apache/ACCUMULO": {
-  "show_list@5": false,
-  "show_list@10": true
+ "RedHat/DROOLS": {
+  "show_list@5": true,
+  "show_list@10": false
  },
  "RedHat/WFCORE": {
   "show_list@5": true,
   "show_list@10": true
  },
- "RedHat/JBDS": {
-  "show_list@5": true,
+ "Jira/JSWSERVER": {
+  "show_list@5": false,
   "show_list@10": false
  },
- "Apache/KYLIN": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/TS": {
-  "show_list@5": true,
-  "show_list@10": true
+ "Apache/MAPREDUCE": {
+  "show_list@5": false,
+  "show_list@10": false
  },
  "Apache/PIG": {
+  "show_list@5": false,
+  "show_list@10": true
+ },
+ "Apache/KYLIN": {
+  "show_list@5": false,
+  "show_list@10": true
+ },
+ "Jira/CRUC": {
   "show_list@5": true,
   "show_list@10": true
  },
- "RedHat/RHBPMS": {
-  "show_list@5": true,
+ "RedHat/JBDS": {
+  "show_list@5": false,
   "show_list@10": false
  },
- "RedHat/JBSEAM": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/MYFACES": {
-  "show_list@5": true,
+ "Apache/TS": {
+  "show_list@5": false,
   "show_list@10": false
  },
  "Apache/JCR": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Apache/PDFBOX": {
+  "show_list@5": true,
+  "show_list@10": false
+ },
+ "Apache/WW": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Apache/ACCUMULO": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Apache/MNG": {
+  "show_list@5": true,
+  "show_list@10": false
+ },
+ "Jira/JSWCLOUD": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "RedHat/JBESB": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Apache/MYFACES": {
   "show_list@5": true,
   "show_list@10": false
  },
@@ -383,7 +347,35 @@
   "show_list@5": true,
   "show_list@10": false
  },
- "MongoDB/JAVA": {
+ "RedHat/JBSEAM": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Jira/CLOUD": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Apache/ARTEMIS": {
+  "show_list@5": false,
+  "show_list@10": true
+ },
+ "RedHat/JBTM": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Apache/RANGER": {
+  "show_list@5": true,
+  "show_list@10": false
+ },
+ "RedHat/DBZ": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "RedHat/SOA": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Jira/FE": {
   "show_list@5": false,
   "show_list@10": false
  },
@@ -391,43 +383,7 @@
   "show_list@5": false,
   "show_list@10": false
  },
- "RedHat/THREESCALE": {
-  "show_list@5": false,
-  "show_list@10": true
- },
- "JiraEcosystem/UPM": {
-  "show_list@5": false,
-  "show_list@10": false
- },
- "RedHat/SOA": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Qt/QTQAINFRA": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "RedHat/JBESB": {
-  "show_list@5": false,
-  "show_list@10": false
- },
- "RedHat/JBTM": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "RedHat/DBZ": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "Apache/ARTEMIS": {
-  "show_list@5": false,
-  "show_list@10": true
- },
- "RedHat/TEIIDDES": {
-  "show_list@5": false,
-  "show_list@10": false
- },
- "Spring/SEC": {
+ "MongoDB/JAVA": {
   "show_list@5": false,
   "show_list@10": false
  },
@@ -435,59 +391,83 @@
   "show_list@5": false,
   "show_list@10": false
  },
- "Apache/RANGER": {
-  "show_list@5": true,
-  "show_list@10": true
+ "RedHat/THREESCALE": {
+  "show_list@5": false,
+  "show_list@10": false
  },
- "RedHat/ENTMQBR": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "MongoDB/CDRIVER": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "RedHat/FUSETOOLS": {
-  "show_list@5": true,
+ "Qt/QTQAINFRA": {
+  "show_list@5": false,
   "show_list@10": true
  },
  "Apache/AIRAVATA": {
   "show_list@5": true,
   "show_list@10": true
  },
- "RedHat/RHPAM": {
-  "show_list@5": true,
-  "show_list@10": true
+ "RedHat/RHBPMS": {
+  "show_list@5": false,
+  "show_list@10": false
  },
- "RedHat/RESTEASY": {
+ "Jira/CONFCLOUD": {
   "show_list@5": false,
   "show_list@10": true
  },
- "RedHat/JBRULES": {
-  "show_list@5": true,
+ "Spring/SEC": {
+  "show_list@5": false,
   "show_list@10": true
+ },
+ "RedHat/TEIIDDES": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "MongoDB/CDRIVER": {
+  "show_list@5": true,
+  "show_list@10": false
  },
  "RedHat/MODE": {
   "show_list@5": false,
   "show_list@10": false
  },
+ "RedHat/FUSETOOLS": {
+  "show_list@5": false,
+  "show_list@10": true
+ },
+ "Jira/JRACLOUD": {
+  "show_list@5": false,
+  "show_list@10": true
+ },
  "RedHat/WINDUP": {
   "show_list@5": false,
   "show_list@10": false
  },
- "Apache/OPENMEETINGS": {
+ "RedHat/RESTEASY": {
   "show_list@5": false,
+  "show_list@10": false
+ },
+ "RedHat/JBRULES": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "RedHat/ENTMQBR": {
+  "show_list@5": true,
+  "show_list@10": false
+ },
+ "JiraEcosystem/UPM": {
+  "show_list@5": true,
   "show_list@10": false
  },
  "Apache/TINKERPOP": {
   "show_list@5": false,
   "show_list@10": false
  },
+ "RedHat/RHPAM": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
  "Apache/LOG4J2": {
   "show_list@5": true,
-  "show_list@10": true
+  "show_list@10": false
  },
- "MongoDB/RUBY": {
+ "Apache/HAWQ": {
   "show_list@5": false,
   "show_list@10": false
  },
@@ -495,11 +475,19 @@
   "show_list@5": false,
   "show_list@10": false
  },
- "Apache/DAFFODIL": {
+ "Apache/OPENMEETINGS": {
+  "show_list@5": true,
+  "show_list@10": true
+ },
+ "Apache/OPENJPA": {
   "show_list@5": false,
   "show_list@10": false
  },
- "Apache/OPENJPA": {
+ "MongoDB/RUBY": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Apache/DAFFODIL": {
   "show_list@5": false,
   "show_list@10": false
  },
@@ -507,7 +495,7 @@
   "show_list@5": false,
   "show_list@10": false
  },
- "Apache/HAWQ": {
+ "RedHat/RHSSO": {
   "show_list@5": false,
   "show_list@10": false
  },
@@ -519,39 +507,35 @@
   "show_list@5": false,
   "show_list@10": false
  },
- "RedHat/RHSSO": {
+ "Apache/DATALAB": {
   "show_list@5": false,
-  "show_list@10": false
+  "show_list@10": true
  },
  "RedHat/JDG": {
   "show_list@5": true,
   "show_list@10": true
  },
- "Apache/DATALAB": {
+ "RedHat/ENTMQ": {
   "show_list@5": false,
+  "show_list@10": true
+ },
+ "Mojang/MCCE": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "SecondLife/STORM": {
+  "show_list@5": true,
   "show_list@10": true
  },
  "Qt/QTMOBILITY": {
-  "show_list@5": true,
-  "show_list@10": true
- },
- "SecondLife/STORM": {
-  "show_list@5": false,
-  "show_list@10": true
- },
- "JiraEcosystem/AC": {
   "show_list@5": false,
   "show_list@10": false
- },
- "RedHat/ENTMQ": {
-  "show_list@5": false,
-  "show_list@10": false
- },
- "Qt/PYSIDE": {
-  "show_list@5": true,
-  "show_list@10": true
  },
  "Sakai/EVALSYS": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "JiraEcosystem/AC": {
   "show_list@5": false,
   "show_list@10": false
  },
@@ -560,11 +544,27 @@
   "show_list@10": false
  },
  "Sakai/GRBK": {
-  "show_list@5": true,
+  "show_list@5": false,
   "show_list@10": false
  },
  "RedHat/JWS": {
   "show_list@5": false,
-  "show_list@10": true
+  "show_list@10": false
+ },
+ "Qt/PYSIDE": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Mojang/MCL": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Mojang/REALMS": {
+  "show_list@5": false,
+  "show_list@10": false
+ },
+ "Mojang/MCD": {
+  "show_list@5": false,
+  "show_list@10": false
  }
 }
