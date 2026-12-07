@@ -1,0 +1,26 @@
+{
+  "name": "retest-queue-deck",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && npm --prefix ../forge/static/queue run build:demo"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource/alfa-slab-one": "^5.3.1",
+    "@fontsource/courier-prime": "^5.3.1",
+    "@gsap/react": "^2.1.2",
+    "gsap": "^3.15.1",
+    "motion": "^15.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1"
+  }
+}
