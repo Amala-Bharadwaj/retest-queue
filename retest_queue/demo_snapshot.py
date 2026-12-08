@@ -38,6 +38,7 @@ def main():
     parser.add_argument("--parity", default="data/feature_parity.json")
     parser.add_argument("--project", default="DELTASPIKE")
     parser.add_argument("--min-closes", type=int, default=10)
+    parser.add_argument("--at", help="list time as an ISO date; defaults to the latest week with --min-closes closes")
     parser.add_argument("--out", default="forge/src/demo/deltaspike.json")
     args = parser.parse_args()
 
@@ -49,7 +50,7 @@ def main():
             continue
         issue["fields"]["summary"] = names.get(issue["key"], issue["fields"]["summary"])
         issues.append(issue)
-    now = list_time(pd.DataFrame(data["closes"]), args.min_closes)
+    now = pd.Timestamp(args.at, tz="UTC") if args.at else list_time(pd.DataFrame(data["closes"]), args.min_closes)
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps({
         "project": args.project,

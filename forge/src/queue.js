@@ -1,5 +1,6 @@
 import { closesFromIssues, isWorkDone } from "./features.js";
 import { model, scoreClose, summary } from "./model.js";
+import { weekGraph } from "./graph.js";
 
 const DAY = 86400000;
 const HORIZON = model.horizon_days;
@@ -103,12 +104,13 @@ export function buildQueue(issues, now = Date.now()) {
     .map((c) => ({ key: c.key, summary: c.summary, closed: c.closed, ...scoreClose(c) }))
     .sort((a, b) => b.logit - a.logit)
     .slice(0, MAX_LIST)
-    .map(({ key, summary, closed, reasons }) => ({ key, summary, closed, reasons: reasons.map((r) => r.text) }));
+    .map(({ key, summary, closed, reasons, probability }) => ({ key, summary, closed, probability, reasons: reasons.map((r) => r.text) }));
   const sizes = Array.from({ length: MAX_LIST }, (_, i) => i + 1);
   return {
     horizonDays: HORIZON,
     candidates: candidates.length,
     items,
+    graph: weekGraph(issues, closes, items, now),
     byK: Object.fromEntries(sizes.map((k) => [k, { ...backtest(weeks, k), heldOut: heldOut(k) }])),
   };
 }

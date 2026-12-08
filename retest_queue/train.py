@@ -11,6 +11,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold
 
 from retest_queue.features import GLOBAL_RATE, HORIZON_DAYS, SMOOTHING, WORK_DONE
+from retest_queue.graph import GRAPH
 
 MIN_CLOSES = 500
 MIN_REOPENS = 50
@@ -52,6 +53,9 @@ REASONS = {
     "reporter_rate": "this reporter's past issues were often reopened",
     "assignee_rate": "this assignee's past issues were often reopened",
     "component_rate": "issues in this component were often reopened",
+    "linked_open": "linked to issues that were still open when it was closed",
+    "linked_waiting_open": "closed while an issue it waits on was still open",
+    "linked_reopened_recent": "a linked issue was reopened in the last 90 days",
 }
 
 
@@ -162,7 +166,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--closes", default="data/closes.parquet")
     parser.add_argument("--results", default="results")
+    parser.add_argument("--graph", action="store_true", help="add the issue-link graph features from retest_queue.graph")
     args = parser.parse_args()
+    if args.graph:
+        NUMERIC.extend(GRAPH)
     out = Path(args.results)
     out.mkdir(exist_ok=True)
     rng = np.random.default_rng(0)
@@ -184,7 +191,7 @@ def main():
         test = df.fold == i
         fitted = fit(df[~test])
         df.loc[test, "score"] = predict(fitted, df[test])
-    df[["project_id", "week", "reopened", "score"]].to_parquet(Path(args.closes).with_name("scores.parquet"))
+    df[["project_id", "week", "reopened", "score"]].to_parquet(Path(args.closes).with_name(Path(args.closes).name.replace("closes", "scores")))
 
     rows = []
     for pid, g in df.groupby("project_id"):
