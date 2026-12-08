@@ -138,6 +138,18 @@ def weekly_recall(df, k, rng):
     }
 
 
+def category_reason(col, level):
+    if level == "other":
+        return {"issuetype": "an uncommon issue type", "priority": "an uncommon priority", "resolution": "closed with an uncommon resolution"}.get(col, f"uncommon {col}")
+    if col == "issuetype":
+        return f"{'an' if level[0] in 'aeiou' else 'a'} {level}, a type that often comes back"
+    if col == "priority":
+        return f"marked {level} priority"
+    if col == "resolution":
+        return f"closed as {level}"
+    return f"{col} is {level}"
+
+
 def export(fitted, path):
     coef = fitted["model"].coef_[0]
     names = list(fitted["mean"].index)
@@ -145,7 +157,7 @@ def export(fitted, path):
     for name in names:
         if "=" in name:
             col, level = name.split("=", 1)
-            reasons[name] = f"{col} is {level}" if level != "other" else f"uncommon {col}"
+            reasons[name] = category_reason(col, level)
     model = {
         "horizon_days": HORIZON_DAYS,
         "history": {"smoothing": SMOOTHING, "global_rate": GLOBAL_RATE, "project_window_days": 365},

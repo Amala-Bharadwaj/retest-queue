@@ -52,7 +52,8 @@ def score(model, close):
     for name in model["features"]:
         c = model["coef"][name] * (values[name] - model["mean"][name]) / model["scale"][name]
         logit += c
-        parts.append((c, name))
+        if "=" not in name or values[name]:
+            parts.append((c, name))
     reasons = [model["reasons"][n] for c, n in sorted(parts, reverse=True) if c > 0][:3]
     return logit, reasons
 

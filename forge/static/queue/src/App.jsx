@@ -4,13 +4,14 @@ import NumberFlow from "@number-flow/react";
 import { invoke, router, view } from "@forge/bridge";
 import ElasticSlider from "./rb/ElasticSlider";
 import ClickSpark from "./rb/ClickSpark";
-import Web from "./Web.jsx";
+import Orbits from "./Orbits.jsx";
 
 const MAX_LIST = 20;
 const SPARKS = ["#ff3d7f", "#2f4bd8", "#ffc533"];
 const pct = (x) => `${Math.round(x * 100)}%`;
 const day = (t) => new Date(t).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-const INSET = { top: 120, right: 330, bottom: 24, left: 400 };
+const INSET = { top: 120, right: 60, bottom: 30, left: 400 };
+const INSET_OPEN = { ...INSET, right: 370 };
 const ROLE = { assignee: "Assigned to", reporter: "Reported by", component: "In component" };
 
 function Label({ children, id }) {
@@ -55,21 +56,28 @@ function Toggle({ checked, onChange, children }) {
   );
 }
 
-function ListItem({ item, rank, active, reveal, onSelect }) {
+function ListItem({ item, active, hovered, checked, reveal, onSelect, onHover, onCheck }) {
   const back = reveal && item.reopenedLater;
   return (
     <motion.li layout initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24, transition: { duration: 0.15 } }}
-      transition={{ type: "spring", stiffness: 300, damping: 28, delay: Math.min(rank - 1, 9) * 0.03 }}>
-      <button type="button" onClick={() => onSelect(item.key)} aria-pressed={active}
-        className={`group flex w-full items-start gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition ${active ? "border-ink bg-sun shadow-[3px_3px_0_var(--color-ink)]" : "border-transparent hover:border-ink/30 hover:bg-card"}`}>
-        <span className={`tabular grid size-8 shrink-0 place-items-center rounded-full font-mono text-sm font-bold text-white ${rank <= 3 ? "bg-pink" : "bg-ink"}`}>{rank}</span>
+      transition={{ type: "spring", stiffness: 300, damping: 28, delay: Math.min(item.rank - 1, 9) * 0.03 }}
+      onPointerEnter={() => onHover(item.key)} onPointerLeave={() => onHover(null)}
+      className={`flex items-start gap-1 rounded-xl border-2 transition ${active ? "border-ink bg-sun shadow-[3px_3px_0_var(--color-ink)]" : hovered ? "border-ink/30 bg-card" : "border-transparent"}`}>
+      <button type="button" data-key={item.key} onClick={() => onSelect(item.key)} aria-pressed={active}
+        className="flex min-w-0 flex-1 items-start gap-3 rounded-xl px-3 py-2.5 text-left">
+        <span className={`tabular grid size-8 shrink-0 place-items-center rounded-full font-mono text-sm font-bold text-white transition-colors ${checked ? "bg-mint" : item.rank <= 3 ? "bg-pink" : "bg-ink"}`}>{item.rank}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 font-mono text-[13px] font-semibold">
             {item.key}
             {back && <span className="rounded bg-pink px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white">CAME BACK</span>}
           </span>
-          <span className="mt-0.5 line-clamp-2 block text-[14px] leading-snug">{item.summary}</span>
+          <span className={`mt-0.5 line-clamp-2 block text-[14px] leading-snug ${checked ? "text-ink-soft line-through decoration-ink/30" : ""}`}>{item.summary}</span>
         </span>
+      </button>
+      <button type="button" onClick={() => onCheck(item.key)} aria-pressed={checked} aria-label={`Mark ${item.key} as re-tested`}
+        title={checked ? "Re-tested" : "Mark as re-tested"}
+        className={`mt-3 mr-2.5 grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink transition ${checked ? "bg-mint" : "bg-card hover:bg-mint/25"}`}>
+        {checked && <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}
       </button>
     </motion.li>
   );
@@ -107,7 +115,7 @@ function Connection({ c }) {
   );
 }
 
-function Detail({ item, rank, graph, reveal, demo }) {
+function Detail({ item, rank, graph, reveal, demo, checked, onCheck }) {
   const links = useMemo(() => connections(graph, item.key), [graph, item.key]);
   return (
     <motion.div key={item.key} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}>
@@ -131,6 +139,10 @@ function Detail({ item, rank, graph, reveal, demo }) {
           <ul className="mt-2 space-y-2 text-[14px] leading-snug">{links.map((c) => <Connection key={c.target.id + c.kind} c={c} />)}</ul>
         </>
       )}
+      <button type="button" onClick={() => onCheck(item.key)} aria-pressed={checked}
+        className={`mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-ink font-semibold shadow-[3px_3px_0_var(--color-ink)] transition active:translate-y-0.5 active:shadow-none ${checked ? "bg-mint text-white" : "bg-card hover:bg-mint/20"}`}>
+        {checked ? "Re-tested" : "Mark as re-tested"}
+      </button>
       {reveal && (
         <p className={`mt-4 rounded-xl border-2 border-ink px-3 py-2 text-[14px] font-semibold ${item.reopenedLater ? "bg-pink text-white" : "bg-card"}`}>
           {item.reopenedLater ? "What happened next: it was reopened within 30 days." : "What happened next: it stayed closed for 30 days."}
@@ -179,6 +191,8 @@ export default function App() {
   const [k, setK] = useState(10);
   const [picked, setPicked] = useState(null);
   const [reveal, setReveal] = useState(false);
+  const [hovered, setHovered] = useState(null);
+  const [checked, setChecked] = useState(() => new Set());
   const mode = demo ? "demo" : "real";
   const queue = queues[mode];
   const shownProject = demo ? queue?.project ?? "DELTASPIKE" : project;
@@ -196,20 +210,57 @@ export default function App() {
     );
   }, [mode]);
 
-  const check = queue?.byK[k];
-  const listed = queue && check?.beatsRandom ? queue.items.slice(0, k) : [];
-  const items = listed.map((item) => ({
+  const backtest = queue?.byK[k];
+  const listed = queue && backtest?.beatsRandom ? queue.items.slice(0, k) : [];
+  const items = listed.map((item, i) => ({
     ...item,
+    rank: i + 1,
     reopenedLater: queue.graph?.nodes.find((n) => n.id === `issue:${item.key}`)?.reopenedLater,
   }));
   const selected = items.find((i) => i.key === picked) ? picked : null;
   const select = (key) => setPicked((now) => (now === key ? null : key));
+  const storeKey = queue ? `retest:${shownProject}:${queue.listMadeAt ?? ""}` : null;
+
+  useEffect(() => {
+    if (!storeKey) return;
+    try {
+      setChecked(new Set(JSON.parse(localStorage.getItem(storeKey) ?? "[]")));
+    } catch {
+      setChecked(new Set());
+    }
+  }, [storeKey]);
+
+  const check = (key) => setChecked((now) => {
+    const next = new Set(now);
+    next.has(key) ? next.delete(key) : next.add(key);
+    try {
+      localStorage.setItem(storeKey, JSON.stringify([...next]));
+    } catch {}
+    return next;
+  });
+
+  const onListKey = (e) => {
+    if (!items.length) return;
+    const at = items.findIndex((i) => i.key === selected);
+    const move = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+    if (move) {
+      e.preventDefault();
+      const next = items[Math.min(items.length - 1, Math.max(0, at + move))];
+      setPicked(next.key);
+      document.querySelector(`[data-key="${next.key}"]`)?.focus();
+    } else if (e.key === "Escape") {
+      setPicked(null);
+    } else if (e.key.toLowerCase() === "x" && selected) {
+      check(selected);
+    }
+  };
 
   return (
     <main className="relative grain dots min-h-[680px] overflow-hidden bg-paper md:h-[max(680px,100dvh)]">
       <div className="relative h-[420px] md:absolute md:inset-0 md:h-auto">
         {queue?.graph && items.length > 0 && (
-          <Web graph={queue.graph} visible={items.map((i) => i.key)} selected={selected} onSelect={select} reveal={reveal} inset={INSET} />
+          <Orbits items={items} graph={queue.graph} selected={selected} hovered={hovered} checked={checked} reveal={reveal}
+            onSelect={select} onHover={setHovered} inset={selected ? INSET_OPEN : INSET} />
         )}
       </div>
 
@@ -238,18 +289,19 @@ export default function App() {
               <div className="mt-3 border-t-2 border-dashed border-rule pt-3" />
               {queue.candidates === 0 ? (
                 <Hold title="Nothing closed this week">No issues in this project were closed as Fixed or Done in the last 7 days.</Hold>
-              ) : !check.beatsRandom ? (
-                <Hold title="The ranking does not beat a random pick here">{check.reason}</Hold>
+              ) : !backtest.beatsRandom ? (
+                <Hold title="The ranking does not beat a random pick here">{backtest.reason}</Hold>
               ) : (
-                <ol className="-mx-1 min-h-0 flex-1 space-y-1 overflow-y-auto px-1" aria-label={`Top ${k} issues to re-test`}>
+                <ol onKeyDown={onListKey} className="-mx-1 min-h-0 flex-1 space-y-1 overflow-y-auto px-1" aria-label={`Top ${k} issues to re-test. Arrow keys move, X marks re-tested.`}>
                   <AnimatePresence initial mode="popLayout">
-                    {items.map((item, i) => (
-                      <ListItem key={item.key} item={item} rank={i + 1} active={item.key === selected} reveal={reveal} onSelect={select} />
+                    {items.map((item) => (
+                      <ListItem key={item.key} item={item} active={item.key === selected} hovered={item.key === hovered} checked={checked.has(item.key)}
+                        reveal={reveal} onSelect={select} onHover={setHovered} onCheck={check} />
                     ))}
                   </AnimatePresence>
                 </ol>
               )}
-              {check && <div className="mt-3 border-t-2 border-dashed border-rule pt-3"><Evidence check={check} horizon={queue.horizonDays} /></div>}
+              {backtest && <div className="mt-3 border-t-2 border-dashed border-rule pt-3"><Evidence check={backtest} horizon={queue.horizonDays} /></div>}
             </>
           )}
         </Card>
@@ -273,7 +325,7 @@ export default function App() {
             className="relative z-10 m-4 md:absolute md:top-[150px] md:right-5 md:bottom-5 md:m-0 md:w-[330px]">
             <Card className="h-full overflow-y-auto p-5">
               <Detail item={items.find((i) => i.key === selected)} rank={items.findIndex((i) => i.key === selected) + 1}
-                graph={queue.graph} reveal={reveal} demo={demo} />
+                graph={queue.graph} reveal={reveal} demo={demo} checked={checked.has(selected)} onCheck={check} />
             </Card>
           </motion.aside>
         )}
@@ -282,14 +334,13 @@ export default function App() {
       {!selected && items.length > 0 && (
         <div className="pointer-events-none absolute right-5 bottom-5 z-10 hidden max-w-[300px] md:block">
           <Card className="p-4 text-[13px] leading-snug">
-            <Label>Reading the web</Label>
+            <Label>How to read it</Label>
             <ul className="mt-2 space-y-1.5">
-              <li className="flex items-center gap-2"><span className="size-3 rounded-full border-[1.5px] border-ink bg-blue" />People who worked on this week's closes</li>
-              <li className="flex items-center gap-2"><span className="size-3 rounded-full border-[1.5px] border-ink bg-pink" />Their earlier closes that came back</li>
-              <li className="flex items-center gap-2"><span className="size-3 rotate-45 border-[1.5px] border-ink bg-sun" />Linked issues still open</li>
-              <li className="flex items-center gap-2"><span className="h-1.5 w-5 rounded-full bg-pink" />Pink ring: share of a person's closes that came back</li>
+              <li className="flex items-center gap-2"><span className="h-1.5 w-6 shrink-0 rounded-full bg-gradient-to-r from-pink/10 to-pink" />The closer the orbit, the more likely it comes back.</li>
+              <li className="flex items-center gap-2"><span className="size-3 shrink-0 rounded-full border-[1.5px] border-ink bg-mint" />Tick issues as you re-test them; the centre fills up.</li>
+              <li className="flex items-center gap-2"><span className="size-3 shrink-0 rounded-full border-[1.5px] border-ink bg-blue" />Pick one to see the people behind it and their past reopens.</li>
             </ul>
-            <p className="mt-2 text-ink-soft">Pick an issue to follow its connections.</p>
+            <p className="mt-2 font-mono text-[11px] text-ink-soft">Keys: arrows move, X ticks, Esc closes.</p>
           </Card>
         </div>
       )}

@@ -19,7 +19,7 @@ export function score(model, close, nReasons = 3) {
   for (const name of model.features) {
     const c = model.coef[name] * ((x[name] - model.mean[name]) / model.scale[name]);
     logit += c;
-    contributions.push({ name, contribution: c });
+    if (!name.includes("=") || x[name]) contributions.push({ name, contribution: c });
   }
   const reasons = contributions
     .filter((r) => r.contribution > 0)
