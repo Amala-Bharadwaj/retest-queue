@@ -4,13 +4,13 @@ import NumberFlow from "@number-flow/react";
 import { invoke, router, view } from "@forge/bridge";
 import ElasticSlider from "./rb/ElasticSlider";
 import ClickSpark from "./rb/ClickSpark";
-import Orbits from "./Orbits.jsx";
+import Web from "./Web.jsx";
 
 const MAX_LIST = 20;
-const SPARKS = ["#ff3d7f", "#2f4bd8", "#ffc533"];
+const SPARKS = ["#ff4f8b", "#8b7dff", "#ffc35c"];
 const pct = (x) => `${Math.round(x * 100)}%`;
 const day = (t) => new Date(t).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-const INSET = { top: 120, right: 60, bottom: 30, left: 400 };
+const INSET = { top: 120, right: 340, bottom: 30, left: 400 };
 const INSET_OPEN = { ...INSET, right: 370 };
 const ROLE = { assignee: "Assigned to", reporter: "Reported by", component: "In component" };
 
@@ -19,7 +19,7 @@ function Label({ children, id }) {
 }
 
 function Card({ children, className = "" }) {
-  return <div className={`rounded-2xl border-2 border-ink bg-card shadow-[4px_4px_0_var(--color-ink)] ${className}`}>{children}</div>;
+  return <div className={`glass rounded-2xl ${className}`}>{children}</div>;
 }
 
 function SizePicker({ k, setK }) {
@@ -33,11 +33,11 @@ function SizePicker({ k, setK }) {
           valuePosition="none"
           leftIcon={<span className="font-mono text-xs font-bold">1</span>}
           rightIcon={<span className="font-mono text-xs font-bold">20</span>}
-          trackColor="#ddd6c4" rangeColor="#ff3d7f" thumbColor="#1b1a2e" iconColor="#55536b"
+          trackColor="#2b2450" rangeColor="#ff4f8b" thumbColor="#ffc35c" iconColor="#a7a0c8"
           thickness={7} activeThickness={12} ariaLabel="Issues you can re-test this week" className="mt-1 w-full"
         />
       </div>
-      <output aria-live="polite" className="tabular grid size-14 shrink-0 place-items-center rounded-full border-2 border-ink bg-sun font-display text-2xl font-extrabold">
+      <output aria-live="polite" className="tabular grid size-14 shrink-0 place-items-center rounded-full bg-sun font-display text-2xl font-extrabold text-paper shadow-[0_0_28px_-4px_var(--color-sun)]">
         <NumberFlow value={k} />
       </output>
     </section>
@@ -47,9 +47,9 @@ function SizePicker({ k, setK }) {
 function Toggle({ checked, onChange, children }) {
   return (
     <ClickSpark sparkColor={SPARKS} sparkCount={10} sparkRadius={24} className="!inline-block !h-auto !w-auto">
-      <label className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border-2 border-ink bg-card py-1.5 pr-4 pl-1.5 text-sm font-semibold shadow-[2px_2px_0_var(--color-ink)]">
+      <label className="glass flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full py-1.5 pr-4 pl-1.5 text-sm font-semibold">
         <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-        <span className="relative h-6 w-11 shrink-0 rounded-full border-2 border-ink bg-paper transition-colors peer-checked:bg-pink after:absolute after:top-0.5 after:left-0.5 after:size-4 after:rounded-full after:bg-ink after:transition-transform peer-checked:after:translate-x-5" aria-hidden="true" />
+        <span className="relative h-6 w-11 shrink-0 rounded-full bg-white/10 ring-1 ring-white/20 transition-colors peer-checked:bg-pink peer-checked:shadow-[0_0_16px_-2px_var(--color-pink)] after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-ink after:transition-transform peer-checked:after:translate-x-5" aria-hidden="true" />
         {children}
       </label>
     </ClickSpark>
@@ -62,22 +62,22 @@ function ListItem({ item, active, hovered, checked, reveal, onSelect, onHover, o
     <motion.li layout initial={{ opacity: 0, x: -24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24, transition: { duration: 0.15 } }}
       transition={{ type: "spring", stiffness: 300, damping: 28, delay: Math.min(item.rank - 1, 9) * 0.03 }}
       onPointerEnter={() => onHover(item.key)} onPointerLeave={() => onHover(null)}
-      className={`flex items-start gap-1 rounded-xl border-2 transition ${active ? "border-ink bg-sun shadow-[3px_3px_0_var(--color-ink)]" : hovered ? "border-ink/30 bg-card" : "border-transparent"}`}>
+      className={`flex items-start gap-1 rounded-xl border transition ${active ? "border-sun/70 bg-sun/12 shadow-[0_0_30px_-10px_var(--color-sun)]" : hovered ? "border-white/15 bg-white/5" : "border-transparent"}`}>
       <button type="button" data-key={item.key} onClick={() => onSelect(item.key)} aria-pressed={active}
         className="flex min-w-0 flex-1 items-start gap-3 rounded-xl px-3 py-2.5 text-left">
-        <span className={`tabular grid size-8 shrink-0 place-items-center rounded-full font-mono text-sm font-bold text-white transition-colors ${checked ? "bg-mint" : item.rank <= 3 ? "bg-pink" : "bg-ink"}`}>{item.rank}</span>
+        <span className={`tabular grid size-8 shrink-0 place-items-center rounded-full font-mono text-sm font-bold text-white transition-colors ${checked ? "bg-mint text-paper" : item.rank <= 3 ? "bg-pink shadow-[0_0_14px_-2px_var(--color-pink)]" : "bg-white/10 ring-1 ring-white/20"}`}>{item.rank}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2 font-mono text-[13px] font-semibold">
             {item.key}
             {back && <span className="rounded bg-pink px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white">CAME BACK</span>}
           </span>
-          <span className={`mt-0.5 line-clamp-2 block text-[14px] leading-snug ${checked ? "text-ink-soft line-through decoration-ink/30" : ""}`}>{item.summary}</span>
+          <span className={`mt-0.5 line-clamp-2 block text-[14px] leading-snug ${checked ? "text-ink-soft line-through decoration-white/30" : ""}`}>{item.summary}</span>
         </span>
       </button>
       <button type="button" onClick={() => onCheck(item.key)} aria-pressed={checked} aria-label={`Mark ${item.key} as re-tested`}
         title={checked ? "Re-tested" : "Mark as re-tested"}
-        className={`mt-3 mr-2.5 grid size-7 shrink-0 place-items-center rounded-full border-2 border-ink transition ${checked ? "bg-mint" : "bg-card hover:bg-mint/25"}`}>
-        {checked && <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+        className={`mt-3 mr-2.5 grid size-7 shrink-0 place-items-center rounded-full border transition ${checked ? "border-mint bg-mint shadow-[0_0_16px_-3px_var(--color-mint)]" : "border-white/30 hover:border-mint hover:bg-mint/15"}`}>
+        {checked && <svg viewBox="0 0 16 16" className="size-4" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="#0d0a1c" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}
       </button>
     </motion.li>
   );
@@ -98,7 +98,7 @@ function Connection({ c }) {
   if (c.kind === "link") {
     return (
       <li className="flex gap-2.5">
-        <span className={`mt-1.5 size-3 shrink-0 rotate-45 border-[1.5px] border-ink ${c.open ? "bg-sun" : "bg-mint"}`} aria-hidden="true" />
+        <span className={`mt-1.5 size-3 shrink-0 rotate-45 ${c.open ? "bg-sun" : "bg-mint"}`} aria-hidden="true" />
         <span>{c.relation[0].toUpperCase() + c.relation.slice(1)} <b className="font-mono text-[13px]">{c.target.key}</b>, {c.open ? "still open" : "resolved"} when the list was made.</span>
       </li>
     );
@@ -106,7 +106,7 @@ function Connection({ c }) {
   const person = c.target.kind === "person";
   return (
     <li className="flex gap-2.5">
-      <span className={`mt-1 size-3.5 shrink-0 border-[1.5px] border-ink ${person ? "rounded-full bg-blue" : "bg-mint"}`} aria-hidden="true" />
+      <span className={`mt-1 size-3.5 shrink-0 ${person ? "rounded-full bg-blue shadow-[0_0_10px_-1px_var(--color-blue)]" : "bg-mint"}`} aria-hidden="true" />
       <span>
         {ROLE[c.kind]} <b>{c.target.name}</b>: {c.reopened} of {c.past} earlier closes came back
         {c.back.length > 0 && <> (<span className="font-mono text-[13px]">{c.back.join(", ")}</span>)</>}.
@@ -121,14 +121,14 @@ function Detail({ item, rank, graph, reveal, demo, checked, onCheck }) {
     <motion.div key={item.key} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}>
       <Label>Rank {rank} · closed {day(item.closed)}</Label>
       <button type="button" onClick={() => router.open(demo ? `https://issues.apache.org/jira/browse/${item.key}` : `/browse/${item.key}`)}
-        className="mt-1 font-mono text-[15px] font-bold text-blue underline decoration-2 underline-offset-4 hover:decoration-pink">{item.key}</button>
+        className="mt-1 font-mono text-[15px] font-bold text-sun underline decoration-sun/40 decoration-2 underline-offset-4 hover:decoration-pink">{item.key}</button>
       <h2 className="mt-1 font-display text-[21px] leading-tight font-bold text-pretty">{item.summary}</h2>
       {item.reasons.length > 0 && (
         <>
           <div className="mt-4"><Label>Why it is on the list</Label></div>
           <ul className="mt-2 flex flex-wrap gap-1.5">
             {item.reasons.map((r) => (
-              <li key={r} className="rounded-full border-[1.5px] border-ink bg-pink-soft px-2.5 py-1 text-[13px] leading-tight">{r}</li>
+              <li key={r} className="rounded-full border border-pink/40 bg-pink-soft px-2.5 py-1 text-[13px] leading-tight">{r}</li>
             ))}
           </ul>
         </>
@@ -140,11 +140,11 @@ function Detail({ item, rank, graph, reveal, demo, checked, onCheck }) {
         </>
       )}
       <button type="button" onClick={() => onCheck(item.key)} aria-pressed={checked}
-        className={`mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border-2 border-ink font-semibold shadow-[3px_3px_0_var(--color-ink)] transition active:translate-y-0.5 active:shadow-none ${checked ? "bg-mint text-white" : "bg-card hover:bg-mint/20"}`}>
+        className={`mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border font-semibold transition active:translate-y-0.5 ${checked ? "border-mint bg-mint text-paper shadow-[0_0_26px_-6px_var(--color-mint)]" : "border-white/25 hover:border-mint hover:bg-mint/15"}`}>
         {checked ? "Re-tested" : "Mark as re-tested"}
       </button>
       {reveal && (
-        <p className={`mt-4 rounded-xl border-2 border-ink px-3 py-2 text-[14px] font-semibold ${item.reopenedLater ? "bg-pink text-white" : "bg-card"}`}>
+        <p className={`mt-4 rounded-xl border px-3 py-2 text-[14px] font-semibold ${item.reopenedLater ? "border-pink bg-pink text-white shadow-[0_0_30px_-8px_var(--color-pink)]" : "border-mint/50 bg-mint/10"}`}>
           {item.reopenedLater ? "What happened next: it was reopened within 30 days." : "What happened next: it stayed closed for 30 days."}
         </p>
       )}
@@ -256,17 +256,17 @@ export default function App() {
   };
 
   return (
-    <main className="relative grain dots min-h-[680px] overflow-hidden bg-paper md:h-[max(680px,100dvh)]">
+    <main className="sky relative grain min-h-[680px] overflow-hidden md:h-[max(680px,100dvh)]">
       <div className="relative h-[420px] md:absolute md:inset-0 md:h-auto">
         {queue?.graph && items.length > 0 && (
-          <Orbits items={items} graph={queue.graph} selected={selected} hovered={hovered} checked={checked} reveal={reveal}
+          <Web graph={queue.graph} visible={items.map((i) => i.key)} selected={selected} hovered={hovered} checked={checked} reveal={reveal}
             onSelect={select} onHover={setHovered} inset={selected ? INSET_OPEN : INSET} />
         )}
       </div>
 
       <header className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-3 p-4 md:p-5">
         <div className="pointer-events-auto">
-          <h1 className="riso font-display text-[clamp(2rem,4.2vw,3rem)] leading-[0.9] font-extrabold tracking-tight">Re-test Queue</h1>
+          <h1 className="glow-title font-display text-[clamp(2rem,4.2vw,3rem)] leading-[0.9] font-extrabold tracking-tight">Re-test Queue</h1>
           <p className="mt-1.5 max-w-md text-[14px] leading-snug text-ink-soft">
             {queue ? (
               <><b className="font-mono text-ink">{shownProject}</b>: {queue.candidates} issues closed as Fixed or Done in the last 7 days, ranked by how likely they are to come back within {queue.horizonDays} days.</>
@@ -286,7 +286,7 @@ export default function App() {
           {queue && (
             <>
               <SizePicker k={k} setK={setK} />
-              <div className="mt-3 border-t-2 border-dashed border-rule pt-3" />
+              <div className="mt-3 border-t border-rule pt-3" />
               {queue.candidates === 0 ? (
                 <Hold title="Nothing closed this week">No issues in this project were closed as Fixed or Done in the last 7 days.</Hold>
               ) : !backtest.beatsRandom ? (
@@ -301,7 +301,7 @@ export default function App() {
                   </AnimatePresence>
                 </ol>
               )}
-              {backtest && <div className="mt-3 border-t-2 border-dashed border-rule pt-3"><Evidence check={backtest} horizon={queue.horizonDays} /></div>}
+              {backtest && <div className="mt-3 border-t border-rule pt-3"><Evidence check={backtest} horizon={queue.horizonDays} /></div>}
             </>
           )}
         </Card>
@@ -311,7 +311,7 @@ export default function App() {
         <div className="absolute right-5 bottom-5 z-10 max-w-sm">
           <Card className="p-4">
             <p className="text-[14px] leading-relaxed">This project has no Fixed or Done issues reopened in the past year yet, so the ranking cannot be checked here.</p>
-            <button type="button" onClick={() => setDemo(true)} className="mt-3 min-h-11 rounded-full border-2 border-ink bg-pink px-5 font-semibold text-white shadow-[3px_3px_0_var(--color-ink)]">
+            <button type="button" onClick={() => setDemo(true)} className="mt-3 min-h-11 rounded-full bg-pink px-5 font-semibold text-white shadow-[0_0_26px_-6px_var(--color-pink)]">
               Show the DeltaSpike demo
             </button>
           </Card>
@@ -334,11 +334,12 @@ export default function App() {
       {!selected && items.length > 0 && (
         <div className="pointer-events-none absolute right-5 bottom-5 z-10 hidden max-w-[300px] md:block">
           <Card className="p-4 text-[13px] leading-snug">
-            <Label>How to read it</Label>
+            <Label>Reading the web</Label>
             <ul className="mt-2 space-y-1.5">
-              <li className="flex items-center gap-2"><span className="h-1.5 w-6 shrink-0 rounded-full bg-gradient-to-r from-pink/10 to-pink" />The closer the orbit, the more likely it comes back.</li>
-              <li className="flex items-center gap-2"><span className="size-3 shrink-0 rounded-full border-[1.5px] border-ink bg-mint" />Tick issues as you re-test them; the centre fills up.</li>
-              <li className="flex items-center gap-2"><span className="size-3 shrink-0 rounded-full border-[1.5px] border-ink bg-blue" />Pick one to see the people behind it and their past reopens.</li>
+              <li className="flex items-center gap-2"><span className="size-3 shrink-0 rounded-full bg-blue shadow-[0_0_10px_var(--color-blue)]" />People who worked on this week's closes</li>
+              <li className="flex items-center gap-2"><span className="size-3 shrink-0 rounded-full bg-pink shadow-[0_0_10px_var(--color-pink)]" />Their earlier closes that came back</li>
+              <li className="flex items-center gap-2"><span className="size-3 shrink-0 rotate-45 bg-sun" />Linked issues still open</li>
+              <li className="flex items-center gap-2"><span className="size-3 shrink-0 rounded-full bg-mint" />Issues you have re-tested</li>
             </ul>
             <p className="mt-2 font-mono text-[11px] text-ink-soft">Keys: arrows move, X ticks, Esc closes.</p>
           </Card>

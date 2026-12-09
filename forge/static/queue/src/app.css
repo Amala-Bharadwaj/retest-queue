@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #f2eee3;
-  --color-card: #fbf9f3;
-  --color-ink: #1b1a2e;
-  --color-ink-soft: #55536b;
-  --color-rule: #d9d2c0;
-  --color-pink: #ff3d7f;
-  --color-pink-deep: #c8105a;
-  --color-pink-soft: #ffd3e2;
-  --color-blue: #2f4bd8;
-  --color-blue-soft: #d7ddff;
-  --color-sun: #ffc533;
-  --color-mint: #0f9e86;
+  --color-paper: #0d0a1c;
+  --color-night: #15102c;
+  --color-card: #1a1534;
+  --color-ink: #f2eeff;
+  --color-ink-soft: #a7a0c8;
+  --color-rule: #ffffff1f;
+  --color-pink: #ff4f8b;
+  --color-pink-deep: #d61f63;
+  --color-pink-soft: #ff4f8b26;
+  --color-blue: #8b7dff;
+  --color-blue-soft: #8b7dff26;
+  --color-sun: #ffc35c;
+  --color-mint: #3ee6c4;
   --font-display: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
@@ -36,25 +37,36 @@ body {
 }
 
 .grain::after {
+  z-index: 0;
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: 0.55;
-  mix-blend-mode: multiply;
+  mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-.riso {
+.glow-title {
   text-shadow:
-    3px 2px 0 rgba(255, 61, 127, 0.85),
-    -2px -1px 0 rgba(47, 75, 216, 0.55);
+    0 0 18px rgba(255, 79, 139, 0.55),
+    0 0 42px rgba(139, 125, 255, 0.35);
 }
 
-.dots {
-  background-image: radial-gradient(rgba(27, 26, 46, 0.13) 1px, transparent 1.3px);
-  background-size: 22px 22px;
+.sky {
+  background:
+    radial-gradient(60% 55% at 78% 18%, rgba(139, 125, 255, 0.22), transparent 70%),
+    radial-gradient(45% 50% at 12% 92%, rgba(255, 79, 139, 0.16), transparent 70%),
+    radial-gradient(80% 70% at 50% 50%, #17112f, #0d0a1c 75%);
 }
+
+.glass {
+  background: rgba(24, 19, 48, 0.72);
+  backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
 
 .flow {
   stroke-dasharray: 6 7;
