@@ -5,6 +5,7 @@ import { invoke, router, view } from "@forge/bridge";
 import ElasticSlider from "./rb/ElasticSlider";
 import ClickSpark from "./rb/ClickSpark";
 import Web from "./Web.jsx";
+import { openStore, sameGraph, weekGraph } from "./relate.js";
 
 const MAX_LIST = 20;
 const SPARKS = ["#ff4f8b", "#8b7dff", "#ffc35c"];
@@ -115,7 +116,32 @@ function Connection({ c }) {
   );
 }
 
-function Detail({ item, rank, graph, reveal, demo, checked, onCheck }) {
+function Cypher({ calls }) {
+  const [open, setOpen] = useState(false);
+  const total = calls.reduce((n, c) => n + (c.ms ?? 0), 0);
+  return (
+    <div className="mt-4 rounded-xl border border-blue/40 bg-blue-soft">
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open}
+        className="flex min-h-11 w-full items-center justify-between gap-2 px-3 text-left text-[13px] font-semibold">
+        <span><span className="mr-1.5 inline-block size-2 rounded-full bg-mint shadow-[0_0_8px_var(--color-mint)]" />
+          Read from Relate: {calls.length} Cypher queries, {total.toFixed(1)} ms</span>
+        <span className="font-mono text-ink-soft">{open ? "hide" : "show"}</span>
+      </button>
+      {open && (
+        <div className="space-y-3 border-t border-white/10 px-3 pt-2 pb-3">
+          {calls.map((c) => (
+            <div key={c.label}>
+              <p className="font-mono text-[11px] tracking-wider text-ink-soft uppercase">{c.label} · {c.rows} {c.rows === 1 ? "row" : "rows"} · {(c.ms ?? 0).toFixed(1)} ms</p>
+              <pre className="mt-1 rounded-lg whitespace-pre-wrap break-words bg-paper/80 p-2 font-mono text-[11px] leading-relaxed text-ink">{c.query}</pre>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Detail({ item, rank, graph, reveal, demo, checked, onCheck, trace }) {
   const links = useMemo(() => connections(graph, item.key), [graph, item.key]);
   return (
     <motion.div key={item.key} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}>
@@ -139,6 +165,7 @@ function Detail({ item, rank, graph, reveal, demo, checked, onCheck }) {
           <ul className="mt-2 space-y-2 text-[14px] leading-snug">{links.map((c) => <Connection key={c.target.id + c.kind} c={c} />)}</ul>
         </>
       )}
+      {trace && <Cypher calls={trace} />}
       <button type="button" onClick={() => onCheck(item.key)} aria-pressed={checked}
         className={`mt-5 flex min-h-11 w-full items-center justify-center gap-2 rounded-full border font-semibold transition active:translate-y-0.5 ${checked ? "border-mint bg-mint text-paper shadow-[0_0_26px_-6px_var(--color-mint)]" : "border-white/25 hover:border-mint hover:bg-mint/15"}`}>
         {checked ? "Re-tested" : "Mark as re-tested"}
@@ -193,6 +220,7 @@ export default function App() {
   const [reveal, setReveal] = useState(false);
   const [hovered, setHovered] = useState(null);
   const [checked, setChecked] = useState(() => new Set());
+  const [relate, setRelate] = useState(null);
   const mode = demo ? "demo" : "real";
   const queue = queues[mode];
   const shownProject = demo ? queue?.project ?? "DELTASPIKE" : project;
@@ -210,12 +238,24 @@ export default function App() {
     );
   }, [mode]);
 
+  useEffect(() => {
+    if (!demo || !queue || relate) return;
+    openStore(`${import.meta.env.BASE_URL}relate-seed.json`).then(
+      (store) => {
+        const graph = weekGraph(store, queue.items, queue.listMadeAt);
+        setRelate({ ...store, graph, matches: sameGraph(graph, queue.graph) });
+      },
+      () => setRelate({ failed: true }),
+    );
+  }, [demo, queue]);
+
+  const graph = demo && relate?.graph ? relate.graph : queue?.graph;
   const backtest = queue?.byK[k];
   const listed = queue && backtest?.beatsRandom ? queue.items.slice(0, k) : [];
   const items = listed.map((item, i) => ({
     ...item,
     rank: i + 1,
-    reopenedLater: queue.graph?.nodes.find((n) => n.id === `issue:${item.key}`)?.reopenedLater,
+    reopenedLater: graph?.nodes.find((n) => n.id === `issue:${item.key}`)?.reopenedLater,
   }));
   const selected = items.find((i) => i.key === picked) ? picked : null;
   const select = (key) => setPicked((now) => (now === key ? null : key));
@@ -258,8 +298,8 @@ export default function App() {
   return (
     <main className="sky relative grain min-h-[680px] overflow-hidden md:h-[max(680px,100dvh)]">
       <div className="relative h-[420px] md:absolute md:inset-0 md:h-auto">
-        {queue?.graph && items.length > 0 && (
-          <Web graph={queue.graph} visible={items.map((i) => i.key)} selected={selected} hovered={hovered} checked={checked} reveal={reveal}
+        {graph && items.length > 0 && (
+          <Web graph={graph} visible={items.map((i) => i.key)} selected={selected} hovered={hovered} checked={checked} reveal={reveal}
             onSelect={select} onHover={setHovered} inset={selected ? INSET_OPEN : INSET} />
         )}
       </div>
@@ -325,11 +365,19 @@ export default function App() {
             className="relative z-10 m-4 md:absolute md:top-[150px] md:right-5 md:bottom-5 md:m-0 md:w-[330px]">
             <Card className="h-full overflow-y-auto p-5">
               <Detail item={items.find((i) => i.key === selected)} rank={items.findIndex((i) => i.key === selected) + 1}
-                graph={queue.graph} reveal={reveal} demo={demo} checked={checked.has(selected)} onCheck={check} />
+                graph={graph} reveal={reveal} demo={demo} checked={checked.has(selected)} onCheck={check}
+                trace={demo ? relate?.graph?.trace?.[selected] : null} />
             </Card>
           </motion.aside>
         )}
       </AnimatePresence>
+
+      {demo && relate && !relate.failed && (
+        <div className="glass pointer-events-none absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rounded-full px-4 py-2 text-[12.5px] md:flex">
+          <span className="size-2 rounded-full bg-mint shadow-[0_0_10px_var(--color-mint)]" />
+          <span>Web read from <b>Relate</b> running in this page: {relate.nodes.toLocaleString()} nodes, {relate.relationships.toLocaleString()} relationships{relate.matches ? ", same as the app's own graph" : ""}.</span>
+        </div>
+      )}
 
       {!selected && items.length > 0 && (
         <div className="pointer-events-none absolute right-5 bottom-5 z-10 hidden max-w-[300px] md:block">

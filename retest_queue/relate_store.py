@@ -203,8 +203,21 @@ def main():
     parser.add_argument("store")
     parser.add_argument("--closes", default="data/closes.parquet")
     parser.add_argument("--repo", default="Apache")
+    parser.add_argument("--seed", help="instead of building a store, write the load statements and rows as JSON for the browser")
     args = parser.parse_args()
     data = json.loads(Path(args.issues).read_text(encoding="utf-8"))
+    if args.seed:
+        closes = pd.read_parquet(args.closes, filters=[("repo", "==", args.repo), ("project", "==", data.get("project", ""))])
+        r = rows(data["issues"])
+        c = close_rows(closes[closes.key.isin({i["key"] for i in data["issues"]})])
+        for row in c["closes"]:
+            row["features"] = {}
+        batches = [r["issues"], r["people"], r["components"], r["reported"], r["assigned"], r["in"], r["links"], r["events"],
+                   c["people"], c["components"], c["closes"], c["reporter"], c["assignee"], c["in"]]
+        seed = [{"query": q, "rows": b} for q, b in zip(SCHEMA + CLOSES, batches)]
+        Path(args.seed).write_text(json.dumps(seed, separators=(",", ":")), encoding="utf-8")
+        print(args.seed, sum(len(b) for b in batches), "rows")
+        return
     db = build(data["issues"], args.store)
     closes = pd.read_parquet(args.closes, filters=[("repo", "==", args.repo), ("project", "==", data.get("project", ""))])
     add_closes(db, closes[closes.key.isin({i["key"] for i in data["issues"]})])
