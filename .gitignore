@@ -6,3 +6,5 @@ QUESTIONS.md
 node_modules/
 *.log
 submission/
+video/takes/
+video/rec/

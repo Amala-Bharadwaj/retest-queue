@@ -8,9 +8,11 @@
     "build": "vite build && npm --prefix ../forge/static/queue run build:demo"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource/alfa-slab-one": "^5.3.1",
     "@fontsource/courier-prime": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@gsap/react": "^2.1.2",
     "gsap": "^3.15.1",
     "motion": "^15.0.1",

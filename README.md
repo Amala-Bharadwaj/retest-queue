@@ -1,6 +1,53 @@
 # Re-test Queue
 
-Re-test Queue gives a QA lead a short weekly list of recently closed Jira issues that are most likely to be reopened, sized to the number of issues they can re-test, with the reasons for each. This folder holds the data pipeline and the model. The Forge app is not built yet.
+Re-test Queue gives a QA lead a short weekly list of recently closed Jira issues that are most likely to be reopened, sized to the number of issues they can re-test, with the reasons for each. It is a Jira app (Forge), and its connected context, meaning the people, components and earlier issues behind each closed issue, lives in a Relate graph.
+
+Live demo: https://amala-bharadwaj.github.io/retest-queue/ (one real week of Apache DeltaSpike, July 13 to 19, 2015). Slides: https://amala-bharadwaj.github.io/retest-queue/deck.html
+
+## Who it is for
+
+When an issue is closed as Fixed or Done, nobody checks whether the fix holds until a user finds out it did not. Testers cannot re-check every issue closed in a week. Re-test Queue ranks that week's closes by how likely each one is to be reopened within 30 days, so a tester with time for five or ten re-tests spends it on the right ones.
+
+## Try it
+
+The quickest way is the live demo above. It runs entirely in the browser. Pick an issue in the list or the web to see why it is on the list, the people and earlier issues it connects to, and the Cypher queries behind them. "Show what happened next" reveals which issues were really reopened.
+
+To run the Relate part locally (Python 3):
+
+```
+pip install relate-db pandas scikit-learn
+python -m retest_queue.relate_queue --store store/deltaspike.rl --at 2015-07-20 --k 5
+```
+
+This opens the Relate store committed in store/deltaspike.rl, reads each closed issue's history with Cypher queries and scores it with results/model.json. It prints the same week the demo shows. Add --graph week.json to also write the connected-context web as JSON.
+
+To run the web app locally (Node 20 or later):
+
+```
+cd forge/static/queue
+npm install
+npx vite --mode demo
+```
+
+No API keys or paid services are used.
+
+## How it uses Relate
+
+Each Jira issue, person, component and close is a node in one Relate file (store/deltaspike.rl, built by python -m retest_queue.relate_store). A close is linked to its issue, its assignee, its reporter and its components, and issues are linked to each other by their Jira links. The model's history features, such as the assignee's past reopen rate, are Cypher queries that walk from a close to its assignee and back out to that person's earlier closes, counting only closes whose 30-day outcome was already known at that moment, so no future data leaks in.
+
+Relate is used in three ways:
+
+- Embedded in Python (relate-db): python -m retest_queue.relate_parity checks that the features read from the store match the pandas pipeline on all 1,492 DeltaSpike closes. There are 0 mismatches (results/relate_parity.json).
+- In the browser through WebAssembly (@relate/relate-wasm): the demo page loads the same graph into an in-memory Relate database (5,060 nodes and 9,194 relationships, from docs/relate-seed.json) and builds the web you see from Cypher queries, then checks that it is identical to the app's own graph. Each issue's detail panel shows the queries that were run, their row counts and their times.
+- As connected context on screen: for each listed issue, the web shows the people who worked on it, its components and their earlier issues that came back.
+
+One honest result: links between issues (for example "is blocked by") did not help the score. With them, a list of five caught 40.3 percent of reopens on held-out projects, against 40.5 percent without, and the pooled AUC was 0.721 either way (results/graph/summary.json). So they are kept out of the score and shown only as context.
+
+## Tools and AI use
+
+Relate (relate-db 1.5.0 in Python, @relate/relate-wasm 1.6.0 in the browser), Atlassian Forge, React, Vite, Tailwind CSS, Motion and d3-force, pandas and scikit-learn. Some UI components are adapted from React Bits. The training data is the Public Jira Dataset (see below). The live DeltaSpike week was fetched from the public Apache Jira.
+
+Claude (Anthropic) was used heavily as a coding assistant for the pipeline, the Relate queries, the web app and the video editing.
 
 ## Data
 
