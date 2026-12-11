@@ -1,14 +1,32 @@
 # Re-test Queue
 
+A weekly list of the closed Jira issues most likely to come back, built on a Relate graph of issues, people and components.
+
 Re-test Queue gives a QA lead a short weekly list of recently closed Jira issues that are most likely to be reopened, sized to the number of issues they can re-test, with the reasons for each. It is a Jira app (Forge), and its connected context, meaning the people, components and earlier issues behind each closed issue, lives in a Relate graph.
 
 Live demo: https://amala-bharadwaj.github.io/retest-queue/ (one real week of Apache DeltaSpike, July 13 to 19, 2015). Slides: https://amala-bharadwaj.github.io/retest-queue/deck.html
 
-## Who it is for
+## Use case
 
-When an issue is closed as Fixed or Done, nobody checks whether the fix holds until a user finds out it did not. Testers cannot re-check every issue closed in a week. Re-test Queue ranks that week's closes by how likely each one is to be reopened within 30 days, so a tester with time for five or ten re-tests spends it on the right ones.
+When an issue is closed as Fixed or Done, nobody checks whether the fix holds until a user finds out it did not. Testers cannot re-check every issue closed in a week. Re-test Queue ranks that week's closes by how likely each one is to be reopened within 30 days, so a tester with time for five or ten re-tests spends it on the right ones. The relationships that matter most are who worked on an issue and whether that person's earlier closes came back.
 
-## Try it
+## How it uses Relate
+
+- Mode: single file.
+- Why this mode: the whole Jira history for the demo project fits in one file (store/deltaspike.rl), so it is committed to this repository and judges can open the same graph the pipeline was checked against. The browser demo loads the same graph into Relate in memory through WebAssembly.
+- What the graph models: Jira issues, people, components and closes, linked by who worked on each close, which components it touched and how issues link to each other.
+
+Each Jira issue, person, component and close is a node in one Relate file (store/deltaspike.rl, built by python -m retest_queue.relate_store). A close is linked to its issue, its assignee, its reporter and its components, and issues are linked to each other by their Jira links. The model's history features, such as the assignee's past reopen rate, are Cypher queries that walk from a close to its assignee and back out to that person's earlier closes, counting only closes whose 30-day outcome was already known at that moment, so no future data leaks in.
+
+Relate is used in three ways:
+
+- Embedded in Python (relate-db): python -m retest_queue.relate_parity checks that the features read from the store match the pandas pipeline on all 1,492 DeltaSpike closes. There are 0 mismatches (results/relate_parity.json).
+- In the browser through WebAssembly (@relate/relate-wasm): the demo page loads the same graph into an in-memory Relate database (5,060 nodes and 9,194 relationships, from docs/relate-seed.json) and builds the web you see from Cypher queries, then checks that it is identical to the app's own graph. Each issue's detail panel shows the queries that were run, their row counts and their times.
+- As connected context on screen: for each listed issue, the web shows the people who worked on it, its components and their earlier issues that came back.
+
+One honest result: links between issues (for example "is blocked by") did not help the score. With them, a list of five caught 40.3 percent of reopens on held-out projects, against 40.5 percent without, and the pooled AUC was 0.721 either way (results/graph/summary.json). So they are kept out of the score and shown only as context.
+
+## Setup and run
 
 The quickest way is the live demo above. It runs entirely in the browser. Pick an issue in the list or the web to see why it is on the list, the people and earlier issues it connects to, and the Cypher queries behind them. "Show what happened next" reveals which issues were really reopened.
 
@@ -31,17 +49,9 @@ npx vite --mode demo
 
 No API keys or paid services are used.
 
-## How it uses Relate
+## Where the data lives
 
-Each Jira issue, person, component and close is a node in one Relate file (store/deltaspike.rl, built by python -m retest_queue.relate_store). A close is linked to its issue, its assignee, its reporter and its components, and issues are linked to each other by their Jira links. The model's history features, such as the assignee's past reopen rate, are Cypher queries that walk from a close to its assignee and back out to that person's earlier closes, counting only closes whose 30-day outcome was already known at that moment, so no future data leaks in.
-
-Relate is used in three ways:
-
-- Embedded in Python (relate-db): python -m retest_queue.relate_parity checks that the features read from the store match the pandas pipeline on all 1,492 DeltaSpike closes. There are 0 mismatches (results/relate_parity.json).
-- In the browser through WebAssembly (@relate/relate-wasm): the demo page loads the same graph into an in-memory Relate database (5,060 nodes and 9,194 relationships, from docs/relate-seed.json) and builds the web you see from Cypher queries, then checks that it is identical to the app's own graph. Each issue's detail panel shows the queries that were run, their row counts and their times.
-- As connected context on screen: for each listed issue, the web shows the people who worked on it, its components and their earlier issues that came back.
-
-One honest result: links between issues (for example "is blocked by") did not help the score. With them, a list of five caught 40.3 percent of reopens on held-out projects, against 40.5 percent without, and the pooled AUC was 0.721 either way (results/graph/summary.json). So they are kept out of the score and shown only as context.
+The persistent Relate store is store/deltaspike.rl. It is rebuilt with python -m retest_queue.relate_store. The graph the browser demo loads is docs/relate-seed.json, written from the same data by python -m retest_queue.relate_store --seed.
 
 ## Built with
 
