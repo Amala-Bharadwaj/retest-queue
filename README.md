@@ -43,11 +43,9 @@ Relate is used in three ways:
 
 One honest result: links between issues (for example "is blocked by") did not help the score. With them, a list of five caught 40.3 percent of reopens on held-out projects, against 40.5 percent without, and the pooled AUC was 0.721 either way (results/graph/summary.json). So they are kept out of the score and shown only as context.
 
-## Tools and AI use
+## Built with
 
 Relate (relate-db 1.5.0 in Python, @relate/relate-wasm 1.6.0 in the browser), Atlassian Forge, React, Vite, Tailwind CSS, Motion and d3-force, pandas and scikit-learn. Some UI components are adapted from React Bits. The training data is the Public Jira Dataset (see below). The live DeltaSpike week was fetched from the public Apache Jira.
-
-Claude (Anthropic) was used heavily as a coding assistant for the pipeline, the Relate queries, the web app and the video editing.
 
 ## Data
 
