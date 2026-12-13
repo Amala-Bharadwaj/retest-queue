@@ -11,20 +11,23 @@ modules:
       function: rovo-queue
       actionVerb: GET
       description: >
-        Ranks a project's issues closed as Fixed or Done in the last 7 days by how likely they are
-        to be reopened, for QA re-testing. Returns no list, with the reason, if the ranking does
-        not beat a random pick on the project's history.
+        Ranks a project's issues closed as Fixed or Done in the last 7 days by
+        how likely they are to be reopened, for QA re-testing. Returns no list,
+        with the reason, if the ranking does not beat a random pick on the
+        project's history.
       inputs:
         projectKey:
           title: Project key
           type: string
           required: false
-          description: The Jira project key, for example QA. Defaults to the current project.
+          description: The Jira project key, for example QA. Defaults to the current
+            project.
         listSize:
           title: List size
           type: integer
           required: false
-          description: How many issues the team can re-test this week, from 1 to 20. Defaults to 10.
+          description: How many issues the team can re-test this week, from 1 to 20.
+            Defaults to 10.
   function:
     - key: resolver
       handler: index.handler
@@ -37,6 +40,6 @@ permissions:
   scopes:
     - read:jira-work
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/11c31fc3-0529-4d2e-854b-fb296f7ac317
   runtime:
     name: nodejs22.x
